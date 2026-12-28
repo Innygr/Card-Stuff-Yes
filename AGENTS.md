@@ -36,7 +36,7 @@ node --check <each .js file you changed>
 cd desktop && node --test
 ```
 
-On 2026-12-27, 1 of the 14 desktop tests already failed.
+All 14 desktop tests should pass once pull request 45 is merged. Before that, 1 of them fails.
 
 ## Rules for this repository
 
@@ -65,11 +65,8 @@ If a task needs both sides, ChatGPT writes down the API request and response fir
 
 | Task | Owner | Status |
 | --- | --- | --- |
-| Fix the syntax error in `set-manager.js` on `main` | Claude | Needs the maintainer to say go |
-| Repair the admin sign-in page script on `main` | Claude | Needs the maintainer to say go |
-| Get the desktop tests passing | Claude | Needs the maintainer to say go |
-| Get the `Server` tests passing | ChatGPT | Needs the maintainer to say go |
-| Apply the admin sign-in fix to the older copy on `Server` | ChatGPT | After the `main` fix merges |
+| Pull request 45: fix the admin sign-in page, `set-manager.js` and the desktop test on `main` | Claude | Waiting to be merged |
+| Pull request 46: fix the failing `Server` tests, and the older copy of the admin sign-in page | Claude, for this one pull request | Waiting to be merged |
 | Make the website work with the API on a separate address | Claude, using ChatGPT's API notes | Later |
 | Server items in `docs/RELEASE-CHECKLIST.md` on `main` | ChatGPT | Later |
 | Website and desktop items in the same checklist | Claude | Later |
