@@ -20,9 +20,9 @@ test("container runs as an unprivileged user with a real API health check", () =
     const dockerfile = read("Dockerfile");
     assert.match(dockerfile, /^FROM node:22-alpine/m);
     assert.match(dockerfile, /^USER node$/m);
-    assert.match(dockerfile, /npm install --omit=dev/);
+    assert.match(dockerfile, /^RUN npm ci --omit=dev$/m);
     assert.match(dockerfile, /127\.0\.0\.1:6565\/api\/health/);
-    assert.doesNotMatch(dockerfile, /npm install[^\n]*--no-package-lock/);
+    assert.doesNotMatch(dockerfile, /npm install/);
 });
 
 test("Compose binds to loopback by default and persists private state", () => {

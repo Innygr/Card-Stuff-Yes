@@ -5,16 +5,9 @@ const test = require("node:test");
 const http = require("node:http");
 const crypto = require("node:crypto");
 
-const salt = crypto.randomBytes(16);
-const passwordHash = "scrypt:" + salt.toString("hex") + ":" +
-    crypto.scryptSync("test-owner-password", salt, 64).toString("hex");
 process.env.CSY_ACCOUNT_STORAGE = "postgres";
 // Test requests model a trusted ingress that sanitizes forwarded IP headers.
 process.env.CSY_TRUST_PROXY = "true";
-process.env.CSY_ADMIN_USERS = JSON.stringify([
-    { username: "test-owner", rank: "owner", passwordHash },
-    { username: "test-admin", rank: "admin", passwordHash }
-]);
 
 const player = {
     id: "acct_0123456789abcdef0123456789abcdef",
@@ -25,6 +18,16 @@ const player = {
     email_verified_at: null,
     created_at: new Date("2026-01-01T00:00:00Z")
 };
+// Admin access comes from the rank on the signed-in account.
+const ownerToken = "a".repeat(64);
+const adminToken = "c".repeat(64);
+const playerToken = "b".repeat(64);
+const hashToken = token => crypto.createHash("sha256").update(token).digest("hex");
+const accountsBySession = new Map([
+    [hashToken(ownerToken), { ...player, id: "acct_" + "1".repeat(32), username: "test-owner", rank: "owner" }],
+    [hashToken(adminToken), { ...player, id: "acct_" + "2".repeat(32), username: "test-admin", rank: "admin" }],
+    [hashToken(playerToken), player]
+]);
 const posts = new Map();
 const moderationEvents = [];
 const communityServers = new Map([[
@@ -66,15 +69,17 @@ db.getPool = () => ({
             return { rows: [{ server_id: row.server_id }], rowCount: 1 };
         }
         if (sql.includes("FROM csy_private.account_sessions s")) {
-            return { rows: [{ id: player.id, player_id: player.player_id, username: player.username, password_hash: "hash", rank: player.rank, created_at: player.created_at, display_name: "", bio: "", expires_at: new Date(Date.now() + 60000) }], rowCount: 1 };
+            const account = accountsBySession.get(params[0]);
+            if (!account) return { rows: [], rowCount: 0 };
+            return { rows: [{ id: account.id, player_id: account.player_id, username: account.username, password_hash: "hash", rank: account.rank, created_at: account.created_at, display_name: "", bio: "", expires_at: new Date(Date.now() + 60000) }], rowCount: 1 };
         }
         if (sql.includes("FROM csy_private.account_card_inventory")) {
             return { rows: [{ card_id: "spark", quantity: 4, updated_at: new Date() }], rowCount: 1 };
         }
-        if (sql.includes("SELECT id, player_id, username, rank, email")) {
+        if (sql.includes("SELECT id, player_id, username, \"rank\" AS rank, email")) {
             return { rows: [player], rowCount: 1 };
         }
-        if (sql.includes("UPDATE csy_private.accounts SET rank")) {
+        if (sql.includes("UPDATE csy_private.accounts SET \"rank\" = $1")) {
             player.rank = params[0];
             return { rows: [{ id: player.id, username: player.username, rank: player.rank }], rowCount: 1 };
         }
@@ -119,8 +124,9 @@ const { handleAdminManagement, handlePublicNews, handleAccountCollection } = req
 const { handleAdminLogs } = require("../admin-logs");
 let server;
 let base;
-let ownerCookie;
-let adminCookie;
+const ownerCookie = "csyAccountSession=" + ownerToken;
+const adminCookie = "csyAccountSession=" + adminToken;
+const playerCookie = "csyAccountSession=" + playerToken;
 
 async function request(path, options = {}, cookie = ownerCookie) {
     const headers = { Origin: base, ...(options.headers || {}) };
@@ -132,32 +138,40 @@ async function request(path, options = {}, cookie = ownerCookie) {
 test.before(async () => {
     server = http.createServer(async (req, res) => {
         const url = new URL(req.url, "http://localhost");
-        if (await handleAdminManagement(req, res, url)) return;
-        if (await handleAdminLogs(req, res, url)) return;
-        if (await handlePublicNews(req, res, url)) return;
-        if (await handleAccountCollection(req, res, url)) return;
-        res.writeHead(404); res.end();
+        try {
+            if (await handleAdminManagement(req, res, url)) return;
+            if (await handleAdminLogs(req, res, url)) return;
+            if (await handlePublicNews(req, res, url)) return;
+            if (await handleAccountCollection(req, res, url)) return;
+            res.writeHead(404); res.end();
+        } catch (error) {
+            // Answer instead of leaving the request open, so a failure is a
+            // failed test rather than a run that never finishes.
+            res.writeHead(500, { "Content-Type": "application/json" });
+            res.end(JSON.stringify({ error: error.message }));
+        }
     });
     await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
     base = "http://127.0.0.1:" + server.address().port;
-
-    const owner = await request("/api/admin/login", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: "test-owner", password: "test-owner-password" })
-    }, null);
-    assert.equal(owner.response.status, 200);
-    ownerCookie = owner.response.headers.get("set-cookie").split(";")[0];
-
-    const admin = await request("/api/admin/login", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: "test-admin", password: "test-owner-password" })
-    }, null);
-    assert.equal(admin.response.status, 200);
-    adminCookie = admin.response.headers.get("set-cookie").split(";")[0];
 });
 
 test.after(async () => {
     await new Promise(resolve => server.close(resolve));
+});
+
+test("PostgreSQL mode turns off the separate admin login", async () => {
+    const { response } = await request("/api/admin/login", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: "test-owner", password: "unused" })
+    }, null);
+    assert.equal(response.status, 410);
+});
+
+test("admin endpoints reject signed-out visitors and ordinary players", async () => {
+    for (const cookie of [null, "csyAccountSession=" + "d".repeat(64), playerCookie]) {
+        const { response } = await request("/api/admin/players", {}, cookie);
+        assert.ok([401, 403].includes(response.status), "unexpected status " + response.status);
+    }
 });
 
 test("admin mutations reject cross-origin requests", async () => {
@@ -307,8 +321,7 @@ test("admin can create, publish, edit, and delete news posts", async () => {
 
 
 test("signed-in account can read only its private collection payload", async () => {
-    const token = "b".repeat(64);
-    const { response, data } = await request("/api/account/collection", {}, "csyAccountSession=" + token);
+    const { response, data } = await request("/api/account/collection", {}, playerCookie);
     assert.equal(response.status, 200);
     assert.equal(data.cards.length > 0, true);
     assert.equal(data.cards.find(card => card.id === "spark").quantity, 4);

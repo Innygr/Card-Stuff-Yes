@@ -7,13 +7,13 @@ This guide describes building and distributing the Card Stuff Yes server contain
 From the repository root on the `Server` branch:
 
 ```sh
-npm install
+npm ci
 npm run check
 npm test
 docker build --tag card-stuff-yes:local .
 ```
 
-The Server branch currently has no committed `package-lock.json`, so dependency resolution is not fully reproducible yet. A reviewed lockfile should be added before calling the server build reproducible or using `npm ci`.
+`package-lock.json` is committed, and both CI and the container image install from it with `npm ci`.
 
 ## Container configuration
 
