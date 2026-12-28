@@ -6,7 +6,7 @@ This is a tracked release-readiness item for the Desktop and Server release trac
 
 | Component | Direct dependencies | Lockfile | Install behavior | Status |
 |---|---|---|---|---|
-| Desktop (`desktop/`) | Electron `39.2.0`, electron-builder `26.0.12` (exact direct-version pins) | No `desktop/package-lock.json` | Desktop CI currently runs `npm install` | Transitive dependency resolution can change between builds. A reviewed lockfile and `npm ci` are still required. |
+| Desktop (`desktop/`) | Electron `42.11.18`, electron-builder `26.0.12` (exact direct-version pins) | No `desktop/package-lock.json` | Desktop CI currently runs `npm install` | Transitive dependency resolution can change between builds. A reviewed lockfile and `npm ci` are still required. |
 | Server | `pg` `8.16.3` (exact version) | Root `package-lock.json` is present on the `Server` branch | The current container build and CI workflow still use `npm install` | The lockfile exists, but the build does not yet enforce it. A release-preparation PR is changing CI and the Dockerfile to `npm ci`. |
 
 ## Required before 1.0 release

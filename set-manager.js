@@ -1249,7 +1249,7 @@ publishCatalogueButton.addEventListener("click", async () => {
     publishCatalogueButton.disabled = true;
     setStatus("Publishing catalogue…");
     try {
-        const apiBase = String(window.CSY_CONFIG?.apiBaseUrl || "").replace(/\\/+$/, "");
+        const apiBase = String(window.CSY_CONFIG?.apiBaseUrl || "").replace(/\/+$/, "");
         const response = await fetch(apiBase + "/api/admin/cards", {
             method: "PUT", credentials: "include",
             headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cards })
