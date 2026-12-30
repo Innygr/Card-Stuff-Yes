@@ -104,11 +104,15 @@ setDestination: function (text) {
         return;
     }
 
+    // Pages without the French files keep the English text.
+    const translate = value =>
+        window.CSY_I18N ? window.CSY_I18N.t(value) : value;
+
     this.destination.textContent =
         String(
             text === null || text === undefined
-                ? "Loading"
-                : text
+                ? translate("Loading")
+                : translate(text)
         );
 },
 

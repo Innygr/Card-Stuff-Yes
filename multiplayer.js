@@ -2,6 +2,7 @@
 
 (function () {
     const $ = id => document.getElementById(id);
+    const { t, message: serverText } = window.CSY_I18N;
     const ui = {
         status: $("online-status"),
         badge: $("connection-badge"),
@@ -69,7 +70,7 @@
     }
 
     function setConnection(online) {
-        ui.badge.textContent = online ? "Server connected" : "Server unavailable";
+        ui.badge.textContent = online ? t("Server connected") : t("Server unavailable");
         ui.badge.className = "connection-badge " + (online ? "online" : "offline");
     }
 
@@ -80,7 +81,7 @@
 
     async function showLobby() {
         const previousMatch = currentMatch;
-        if (previousMatch && previousMatch.status === "active" && !window.confirm("Leave this active match? It will count as a forfeit.")) {
+        if (previousMatch && previousMatch.status === "active" && !window.confirm(t("Leave this active match? It will count as a forfeit."))) {
             return;
         }
         stopPolling();
@@ -134,9 +135,9 @@
         ui.result.hidden = false;
         renderMatch(match);
         const won = match.result === currentPlayer.id;
-        ui.resultHeading.textContent = match.result === "draw" ? "Draw" : won ? "Victory!" : "Defeat";
-        ui.resultMessage.textContent = match.result === "draw" ? "Both players fell at the same time." : won ? "You won the online match!" : "Your opponent won this match.";
-        setStatus("Match complete.", won ? "success" : "");
+        ui.resultHeading.textContent = match.result === "draw" ? t("Draw") : won ? t("Victory!") : t("Defeat");
+        ui.resultMessage.textContent = match.result === "draw" ? t("Both players fell at the same time.") : won ? t("You won the online match!") : t("Your opponent won this match.");
+        setStatus(t("Match complete."), won ? "success" : "");
     }
 
     async function pollMatch() {
@@ -149,17 +150,17 @@
             if (match.status === "waiting") {
                 currentMatch = match;
                 ui.waitingCode.textContent = match.id;
-                setStatus("Waiting for an opponent to join. Share the match code.", "");
+                setStatus(t("Waiting for an opponent to join. Share the match code."), "");
             } else if (match.status === "active") {
                 showBattle(match);
-                if (match.activePlayerId === currentPlayer.id) setStatus("Your turn. Play cards, then end your turn.", "");
-                else setStatus(match.opponent.name + " is taking their turn.", "");
+                if (match.activePlayerId === currentPlayer.id) setStatus(t("Your turn. Play cards, then end your turn."), "");
+                else setStatus(t("{name} is taking their turn.", { name: match.opponent.name }), "");
             } else {
                 showFinished(match);
             }
         } catch (error) {
             setConnection(false);
-            setStatus("Connection interrupted: " + error.message + " Retrying…", "error");
+            setStatus(t("Connection interrupted: {error} Retrying…", { error: serverText(error.message) }), "error");
         } finally {
             polling = false;
         }
@@ -176,7 +177,7 @@
         ui.matches.innerHTML = "";
         const loading = document.createElement("p");
         loading.className = "muted";
-        loading.textContent = "Looking for open matches…";
+        loading.textContent = t("Looking for open matches…");
         ui.matches.appendChild(loading);
         try {
             const data = await request("/api/multiplayer/matches");
@@ -184,7 +185,7 @@
             if (!data.matches.length) {
                 const empty = document.createElement("p");
                 empty.className = "muted";
-                empty.textContent = "No open matches right now. Create one and invite a friend.";
+                empty.textContent = t("No open matches right now. Create one and invite a friend.");
                 ui.matches.appendChild(empty);
                 return;
             }
@@ -193,14 +194,14 @@
                 row.className = "match-row";
                 const info = document.createElement("div");
                 const host = document.createElement("strong");
-                host.textContent = match.hostName + "'s match";
+                host.textContent = t("{name}'s match", { name: match.hostName });
                 const code = document.createElement("small");
-                code.textContent = "Code " + match.id;
+                code.textContent = t("Code {code}", { code: match.id });
                 info.append(host, code);
                 const join = document.createElement("button");
                 join.type = "button";
                 join.className = "button primary-button";
-                join.textContent = "Join match";
+                join.textContent = t("Join match");
                 join.addEventListener("click", () => joinMatch(match.id));
                 row.append(info, join);
                 ui.matches.appendChild(row);
@@ -209,7 +210,7 @@
             ui.matches.innerHTML = "";
             const message = document.createElement("p");
             message.className = "muted";
-            message.textContent = error.message;
+            message.textContent = serverText(error.message);
             ui.matches.appendChild(message);
         }
     }
@@ -218,23 +219,23 @@
         ui.create.disabled = true;
         try {
             const data = await request("/api/multiplayer/matches", { method: "POST" });
-            setStatus("Match created. Waiting for a second player.", "success");
+            setStatus(t("Match created. Waiting for a second player."), "success");
             showWaiting(data.match);
         } catch (error) {
-            setStatus(error.message, "error");
+            setStatus(serverText(error.message), "error");
         } finally {
             ui.create.disabled = false;
         }
     }
 
     async function joinMatch(id) {
-        setStatus("Joining match…", "");
+        setStatus(t("Joining match…"), "");
         try {
             const data = await request("/api/multiplayer/matches/" + encodeURIComponent(id) + "/join", { method: "POST" });
-            setStatus("Match started. Your turn will be shown below.", "success");
+            setStatus(t("Match started. Your turn will be shown below."), "success");
             showBattle(data.match);
         } catch (error) {
-            setStatus(error.message, "error");
+            setStatus(serverText(error.message), "error");
             refreshLobby();
         }
     }
@@ -254,12 +255,12 @@
             if (currentMatch.status === "finished") {
                 showFinished(currentMatch);
             } else if (currentMatch.activePlayerId === currentPlayer.id) {
-                setStatus("Action accepted. Keep playing or end your turn.", "success");
+                setStatus(t("Action accepted. Keep playing or end your turn."), "success");
             } else {
-                setStatus("Turn ended. Waiting for your opponent.", "");
+                setStatus(t("Turn ended. Waiting for your opponent."), "");
             }
         } catch (error) {
-            setStatus(error.message, "error");
+            setStatus(serverText(error.message), "error");
             await pollMatch();
         } finally {
             requestBusy = false;
@@ -306,7 +307,7 @@
         currentMatch = match;
         ui.activeCode.textContent = match.id;
         ui.youName.textContent = match.you.name;
-        ui.opponentName.textContent = match.opponent ? match.opponent.name : "Waiting for opponent";
+        ui.opponentName.textContent = match.opponent ? match.opponent.name : t("Waiting for opponent");
         renderHealth(ui.youHealth, ui.youHealthFill, match.you);
         if (match.opponent) renderHealth(ui.opponentHealth, ui.opponentHealthFill, match.opponent);
         ui.youShield.textContent = String(match.you.shield);
@@ -317,7 +318,7 @@
         ui.opponentDeck.textContent = match.opponent ? String(match.opponent.deckCount) : "60";
         ui.opponentHand.textContent = match.opponent ? String(match.opponent.handCount) : "0";
         const isMyTurn = canAct();
-        ui.turnHeading.textContent = match.status === "waiting" ? "Waiting for an opponent" : isMyTurn ? "Your turn" : match.status === "finished" ? "Match finished" : "Opponent's turn";
+        ui.turnHeading.textContent = match.status === "waiting" ? t("Waiting for an opponent") : isMyTurn ? t("Your turn") : match.status === "finished" ? t("Match finished") : t("Opponent's turn");
         ui.draw.disabled = !isMyTurn || !match.you.magik || requestBusy || match.you.handCount >= 10;
         ui.endTurn.disabled = !isMyTurn || requestBusy;
         renderHand(match.yourHand || [], isMyTurn);
@@ -340,7 +341,7 @@
         if (!cards.length) {
             const empty = document.createElement("p");
             empty.className = "muted";
-            empty.textContent = "No cards in hand.";
+            empty.textContent = t("No cards in hand.");
             ui.hand.appendChild(empty);
             return;
         }
@@ -381,11 +382,11 @@
             description.textContent = card.description;
             const effect = document.createElement("p");
             effect.className = "card-effect";
-            effect.textContent = card.effect;
+            effect.textContent = serverText(card.effect);
             const abilitySummary = document.createElement("p");
             abilitySummary.className = "card-effect";
             abilitySummary.textContent = (Array.isArray(card.abilities) ? card.abilities : []).map(ability => {
-                const effects = (ability.effects || []).map(item => item.type + " " + item.value + " (" + item.target + ")").join(", ");
+                const effects = (ability.effects || []).map(item => t(item.type) + " " + item.value + " (" + t(item.target) + ")").join(", ");
                 return ability.name + (effects ? ": " + effects : "");
             }).filter(Boolean).join(" · ");
             button.append(cost, symbol, title, description, effect);
@@ -399,13 +400,13 @@
         ui.log.innerHTML = "";
         if (!log.length) {
             const item = document.createElement("li");
-            item.textContent = "The match has just begun.";
+            item.textContent = t("The match has just begun.");
             ui.log.appendChild(item);
             return;
         }
         log.slice(0, 20).forEach(entry => {
             const item = document.createElement("li");
-            item.textContent = entry.message;
+            item.textContent = serverText(entry.message);
             ui.log.appendChild(item);
         });
     }
@@ -420,10 +421,10 @@
             });
             currentPlayer = data.player;
             ui.guestLabel.textContent = currentPlayer.name;
-            setStatus("Display name saved.", "success");
+            setStatus(t("Display name saved."), "success");
             await refreshLobby();
         } catch (error) {
-            setStatus(error.message, "error");
+            setStatus(serverText(error.message), "error");
         }
     });
 
@@ -444,9 +445,9 @@
     ui.copyCode.addEventListener("click", async () => {
         try {
             await navigator.clipboard.writeText(ui.waitingCode.textContent);
-            setStatus("Match code copied.", "success");
+            setStatus(t("Match code copied."), "success");
         } catch {
-            setStatus("Your match code is " + ui.waitingCode.textContent + ". Copy it manually.", "");
+            setStatus(t("Your match code is {code}. Copy it manually.", { code: ui.waitingCode.textContent }), "");
         }
     });
 
@@ -465,25 +466,25 @@
             if (current.match) {
                 if (current.match.status === "waiting") {
                     showWaiting(current.match);
-                    setStatus("Reconnected to your waiting match.", "success");
+                    setStatus(t("Reconnected to your waiting match."), "success");
                 } else {
                     showBattle(current.match);
                     setStatus(current.match.activePlayerId === currentPlayer.id
-                        ? "Reconnected. It is your turn."
-                        : "Reconnected. Waiting for your opponent.", "success");
+                        ? t("Reconnected. It is your turn.")
+                        : t("Reconnected. Waiting for your opponent."), "success");
                 }
                 return;
             }
 
-            setStatus("Connected. Create a match or join an open one.", "success");
+            setStatus(t("Connected. Create a match or join an open one."), "success");
             await refreshLobby();
         } catch (error) {
             setConnection(false);
-            setStatus("The multiplayer server is not reachable. Start the Node server and open this page from that server (not GitHub Pages). " + error.message, "error");
+            setStatus(t("The multiplayer server is not reachable. Start the Node server and open this page from that server (not GitHub Pages). {error}", { error: serverText(error.message) }), "error");
             ui.matches.innerHTML = "";
             const note = document.createElement("p");
             note.className = "muted";
-            note.textContent = "Online play requires the Node server to be running.";
+            note.textContent = t("Online play requires the Node server to be running.");
             ui.matches.appendChild(note);
         }
     }

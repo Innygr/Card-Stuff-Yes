@@ -9,7 +9,8 @@ button, input { font: inherit; }
 .back-link:hover { color: var(--color-link-hover); }
 .eyebrow { margin: 0 0 6px; color: var(--color-text-muted); font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
 .muted { color: var(--color-text-secondary); }
-.connection-badge { justify-self: end; padding: 7px 10px; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-text-secondary); font-size: 12px; }
+.header-tools { justify-self: end; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.connection-badge { padding: 7px 10px; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-text-secondary); font-size: 12px; }
 .connection-badge.online { color: var(--color-success); border-color: var(--color-success); }
 .connection-badge.offline { color: var(--color-error); border-color: var(--color-error); }
 .online-main { width: min(calc(100% - 32px), 1120px); margin: 0 auto; padding: 24px 0 48px; }

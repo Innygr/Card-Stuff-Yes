@@ -1,0 +1,24 @@
+.language-switch {
+    padding: 6px 11px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.language-switch:hover {
+    text-decoration: underline;
+}
+
+.language-switch:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.language-switch-row {
+    float: right;
+}
