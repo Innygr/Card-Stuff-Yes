@@ -25,8 +25,14 @@ leaves that file alone and prints the two lines to add.
 1. Merge the pull request into `Server`.
 2. Publish a release from `Server` with a new tag such as `server-v1.0.4`. The
    workflow then builds the package. Merging alone doesn't publish anything.
-3. If the release has new files in `migrations/`, run them. An update never
-   changes the database.
+3. If the release has new files in `migrations/`, back up the database, then run
+   them before updating. An update never changes the database.
+
+   ```bash
+   cd /opt/Card-Stuff-Yes
+   sudo docker compose pull
+   sudo docker compose run --rm card-stuff-yes node scripts/migrate.js
+   ```
 4. Press **Update now** on the page.
 
 The update replaces the app's package only. `compose.yaml` and the scripts on
