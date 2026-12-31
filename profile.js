@@ -230,10 +230,7 @@ function displayAccount() {
     }
 
     if (playerId) {
-        playerId.textContent =
-            currentPlayer.id !== undefined && currentPlayer.id !== null
-                ? String(currentPlayer.id)
-                : "Unknown";
+        playerId.textContent = currentPlayer.playerNumber || "Not set yet";
     }
 
     if (elo) {
