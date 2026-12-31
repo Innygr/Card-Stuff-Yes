@@ -11,6 +11,7 @@
     const opening = $("opening");
     let packs = [];
     let request = null;
+    let freeTimer = null;
 
     let calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     try { calm = calm || localStorage.getItem("cardStuffYesReduceMotion") === "true"; } catch {}
@@ -61,11 +62,62 @@
         }));
     }
 
+    /* ---------- The free pack ---------- */
+
+    function timeLeft(seconds) {
+        const minutes = Math.ceil(seconds / 60);
+        const hours = Math.floor(minutes / 60);
+        if (!hours) return minutes + (minutes === 1 ? " minute" : " minutes");
+        return hours + (hours === 1 ? " hour" : " hours") + (minutes % 60 ? " " + minutes % 60 + " min" : "");
+    }
+
+    function renderFreePack(freePack) {
+        clearTimeout(freeTimer);
+        const box = $("free-pack");
+        box.hidden = !freePack;
+        if (!freePack) return;
+        const readyAt = Date.now() + freePack.readyInSeconds * 1000;
+        const text = element("p", "free-pack-text");
+        const choices = element("div", "free-pack-choices");
+        box.replaceChildren(text, choices);
+        (function tick() {
+            const left = Math.ceil((readyAt - Date.now()) / 1000);
+            box.classList.toggle("ready", left <= 0);
+            if (left > 0) {
+                text.textContent = "Next free pack in " + timeLeft(left) + ".";
+                freeTimer = setTimeout(tick, Math.min(left, 20) * 1000);
+                return;
+            }
+            text.textContent = "Your free pack is ready. Which one do you want?";
+            choices.replaceChildren(...packs.map(pack => {
+                const button = element("button", "", pack.name);
+                button.type = "button";
+                button.addEventListener("click", () => claimFreePack(pack, choices));
+                return button;
+            }));
+        })();
+    }
+
+    async function claimFreePack(pack, choices) {
+        for (const button of choices.children) button.disabled = true;
+        try {
+            const data = await CSY_API.post("/api/account/packs/claim", { packId: pack.id });
+            pack.quantity += 1;
+            renderPacks();
+            renderFreePack(data.freePack);
+            openPack(pack.id);
+        } catch (error) {
+            await loadPacks();
+            setStatus(error.status ? error.message : "The connection dropped. Check your packs and try again.", true);
+        }
+    }
+
     async function loadPacks() {
         try {
             const data = await CSY_API.get("/api/account/packs");
             packs = data.packs || [];
             renderPacks();
+            renderFreePack(data.freePack);
             if (data.starterPacks) setStatus("Welcome! Here are " + data.starterPacks + " packs to start your collection.");
         } catch (error) {
             if (error.status === 401) {
