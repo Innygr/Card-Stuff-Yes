@@ -502,16 +502,19 @@ function publicPlayer(item) {
     };
 }
 
+// A player ID is also the cookie that proves who a player is, so each player
+// only ever receives their own. Everyone else is "opponent".
 function view(match, viewerId) {
+    const known = id => id === null || id === "draw" || id === viewerId ? id : "opponent";
     const own = combatantFor(match, viewerId);
     const opponent = match.players.find(item => item && item.playerId !== viewerId) || null;
     return {
         id: match.id, status: match.status, createdAt: match.createdAt, updatedAt: match.updatedAt,
-        activePlayerId: match.activePlayerId, turn: match.turn, result: match.result,
+        activePlayerId: known(match.activePlayerId), turn: match.turn, result: known(match.result),
         you: publicPlayer(own),
         yourHand: own.hand.map(item => ({ instanceId: item.instanceId, ...CARD_BY_ID.get(item.cardId) })),
-        opponent: opponent ? publicPlayer(opponent) : null,
-        players: match.players.filter(Boolean).map(item => ({ playerId: item.playerId, name: item.name })),
+        opponent: opponent ? { ...publicPlayer(opponent), playerId: "opponent" } : null,
+        players: match.players.filter(Boolean).map(item => ({ playerId: known(item.playerId), name: item.name })),
         log: match.log.slice(0, 20)
     };
 }

@@ -441,7 +441,7 @@ test("two guests can create and join a match; turns are enforced", async () => {
     );
     assert.equal(endedTurn.status, 200);
     assert.equal(endedTurn.data.match.turn, 2);
-    assert.equal(endedTurn.data.match.activePlayerId, guestProfile.data.player.id);
+    assert.equal(endedTurn.data.match.activePlayerId, "opponent");
     assert.equal(endedTurn.data.match.opponent.name, guestProfile.data.player.name);
 });
 
@@ -884,4 +884,40 @@ test("match capacity rejects additional matches without disturbing the existing 
     assert.equal(stillAvailable.status, 200);
     assert.equal(stillAvailable.data.match.id, matchId);
     assert.equal(stillAvailable.data.match.status, "waiting");
+});
+
+test("players never receive each other's IDs", async () => {
+    await stopServer();
+    stateFile = path.join(os.tmpdir(), "csy-match-ids-" + process.pid + "-" + Date.now() + ".json");
+    await startServer();
+
+    const host = new ApiClient();
+    const guest = new ApiClient();
+    const hostId = (await host.request("/api/multiplayer/me")).data.player.id;
+    const guestId = (await guest.request("/api/multiplayer/me")).data.player.id;
+    const seen = { host: [], guest: [] };
+    const call = async (who, client, path, options) => {
+        const response = await client.request("/api/multiplayer/matches" + path, options);
+        seen[who].push(JSON.stringify(response.data));
+        return response;
+    };
+
+    const created = await call("host", host, "", { method: "POST" });
+    assert.equal(created.status, 201, JSON.stringify(created.data));
+    const id = created.data.match.id;
+    await call("guest", guest, "");
+    await call("guest", guest, "/" + id + "/join", { method: "POST" });
+    await call("host", host, "/" + id);
+    await call("host", host, "/" + id + "/action", { method: "POST", body: { type: "end_turn" } });
+    const guestTurn = await call("guest", guest, "/" + id);
+    assert.equal(guestTurn.data.match.activePlayerId, guestId);
+    assert.equal(guestTurn.data.match.opponent.playerId, "opponent");
+    await call("guest", guest, "/" + id + "/leave", { method: "POST" });
+    const hostEnd = await call("host", host, "/" + id);
+    const guestEnd = await call("guest", guest, "/" + id);
+    assert.equal(hostEnd.data.match.result, hostId);
+    assert.equal(guestEnd.data.match.result, "opponent");
+
+    assert.ok(!seen.host.join().includes(guestId));
+    assert.ok(!seen.guest.join().includes(hostId));
 });
