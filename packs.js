@@ -178,12 +178,16 @@
     }
 
     $("turn-all").addEventListener("click", async () => {
+        const current = request;
         $("turn-all").hidden = true;
         for (const slot of $("opening-cards").querySelectorAll(".slot:not(.turned)")) {
             turnOver(slot);
             await wait(calm ? 0 : 180);
         }
-        $("opening-news").textContent = "You got " + [...$("opening-cards").children].map(slot => slot.dataset.said).join("; ") + ".";
+        if (request !== current) return;
+        const fresh = $("opening-cards").querySelectorAll(".new-card").length;
+        $("opening-news").textContent = fresh === 0 ? "You had all of these already, so now you have another copy."
+            : fresh === 1 ? "1 card you didn't have before." : fresh + " cards you didn't have before.";
     });
     $("opening-done").addEventListener("click", () => opening.close());
     // The cards are already saved, so Escape can close this once the pack is open.
