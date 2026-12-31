@@ -441,7 +441,7 @@ test("two guests can create and join a match; turns are enforced", async () => {
     );
     assert.equal(endedTurn.status, 200);
     assert.equal(endedTurn.data.match.turn, 2);
-    assert.equal(endedTurn.data.match.activePlayerId, guestProfile.data.player.id);
+    assert.equal(endedTurn.data.match.activePlayerId, "opponent");
     assert.equal(endedTurn.data.match.opponent.name, guestProfile.data.player.name);
 });
 
@@ -884,4 +884,66 @@ test("match capacity rejects additional matches without disturbing the existing 
     assert.equal(stillAvailable.status, 200);
     assert.equal(stillAvailable.data.match.id, matchId);
     assert.equal(stillAvailable.data.match.status, "waiting");
+});
+
+test("players never receive each other's IDs", async () => {
+    await stopServer();
+    stateFile = path.join(os.tmpdir(), "csy-match-ids-" + process.pid + "-" + Date.now() + ".json");
+    await startServer();
+
+    const host = new ApiClient();
+    const guest = new ApiClient();
+    const hostId = (await host.request("/api/multiplayer/me")).data.player.id;
+    const guestId = (await guest.request("/api/multiplayer/me")).data.player.id;
+    const seen = { host: [], guest: [] };
+    const call = async (who, client, path, options) => {
+        const response = await client.request("/api/multiplayer/matches" + path, options);
+        seen[who].push(JSON.stringify(response.data));
+        return response;
+    };
+
+    const created = await call("host", host, "", { method: "POST" });
+    assert.equal(created.status, 201, JSON.stringify(created.data));
+    const id = created.data.match.id;
+    await call("guest", guest, "");
+    await call("guest", guest, "/" + id + "/join", { method: "POST" });
+    await call("host", host, "/" + id);
+    await call("host", host, "/" + id + "/action", { method: "POST", body: { type: "end_turn" } });
+    const guestTurn = await call("guest", guest, "/" + id);
+    assert.equal(guestTurn.data.match.activePlayerId, guestId);
+    assert.equal(guestTurn.data.match.opponent.playerId, "opponent");
+    await call("guest", guest, "/" + id + "/leave", { method: "POST" });
+    const hostEnd = await call("host", host, "/" + id);
+    const guestEnd = await call("guest", guest, "/" + id);
+    assert.equal(hostEnd.data.match.result, hostId);
+    assert.equal(guestEnd.data.match.result, "opponent");
+
+    assert.ok(!seen.host.join().includes(guestId));
+    assert.ok(!seen.guest.join().includes(hostId));
+});
+
+test("a random online deck has 60 cards and at most 4 copies of each", async () => {
+    const host = new ApiClient();
+    const guest = new ApiClient();
+    const created = await host.request("/api/multiplayer/matches", { method: "POST" });
+    assert.equal(created.status, 201);
+    assert.equal(created.data.match.you.deckCount, 60);
+    const joined = await guest.request("/api/multiplayer/matches/" + created.data.match.id + "/join", { method: "POST", body: {} });
+    assert.equal(joined.data.match.you.deckCount + joined.data.match.you.handCount, 60);
+
+    const saved = JSON.parse(fs.readFileSync(stateFile, "utf8")).matches.find(match => match.id === created.data.match.id);
+    for (const player of saved.players) {
+        const copies = {};
+        for (const card of [...player.deck, ...player.hand]) copies[card.cardId] = (copies[card.cardId] || 0) + 1;
+        assert.ok(Math.max(...Object.values(copies)) <= 4);
+    }
+});
+
+test("a guest can't bring a saved deck, and a bad deck starts nothing", async () => {
+    const player = new ApiClient();
+    const saved = await player.request("/api/multiplayer/matches", { method: "POST", body: { deckId: "deck_" + "a".repeat(32) } });
+    assert.equal(saved.status, 401);
+    const bad = await player.request("/api/multiplayer/matches", { method: "POST", body: { deckId: "x" } });
+    assert.equal(bad.status, 400);
+    assert.equal((await player.request("/api/multiplayer/current")).data.match, null);
 });

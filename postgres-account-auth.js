@@ -935,7 +935,21 @@ async function handlePostgresAccountAuth(req, res, url, guestPlayer) {
     return false;
 }
 
+// The cards in one of this account's saved decks, or null if there is no such deck.
+async function savedDeckCards(accountId, deckId) {
+    const result = await getPool().query(`
+        SELECT COALESCE(json_agg(dc.card_id ORDER BY dc.position)
+                   FILTER (WHERE dc.card_id IS NOT NULL), '[]'::json) AS cards
+        FROM csy_private.decks d
+        LEFT JOIN csy_private.deck_cards dc ON dc.deck_id = d.id
+        WHERE d.id = $1 AND d.account_id = $2
+        GROUP BY d.id
+    `, [deckId, accountId]);
+    return result.rowCount ? result.rows[0].cards : null;
+}
+
 module.exports = {
+    savedDeckCards,
     postgresAccountStorageEnabled,
     isAccountRoute,
     configuredCommunityServerIds,
