@@ -6,6 +6,12 @@
 .packs-main { width: min(100% - 32px, 1120px); margin: 0 auto; padding: 14px 0 64px; }
 .status { min-height: 26px; margin: 0 0 18px; color: var(--color-text-secondary); }
 .status.error { color: var(--color-error); }
+.free-pack { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 0 0 28px; padding: 14px 18px; border: var(--outline); border-radius: var(--radius); background: var(--color-background-secondary); }
+.free-pack.ready { background: var(--color-main-action); color: var(--color-ink); }
+.free-pack-text { margin: 0; font-weight: 600; }
+.free-pack-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.free-pack-choices:empty { display: none; }
+
 .pack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px; }
 .pack-card { display: flex; flex-direction: column; gap: 10px; }
 .pack-card h2 { font-size: 23px; }
