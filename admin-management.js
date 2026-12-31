@@ -42,6 +42,7 @@ function isAdminRoute(pathname) {
          pathname.startsWith("/api/admin/players/") ||
          pathname === "/api/admin/news" ||
          pathname.startsWith("/api/admin/news/") ||
+         pathname === "/api/admin/packs" ||
          pathname === "/api/admin/cards" ||
          pathname === "/api/admin/community-servers" ||
          /^\/api\/admin\/community-servers\/[A-Za-z0-9._:-]{1,128}\/(approve|revoke|events)$/.test(pathname));
@@ -369,6 +370,12 @@ async function handleAdminManagement(req, res, url) {
         return true;
     }
 
+    if (route === "/api/admin/packs" && req.method === "GET") {
+        const config = JSON.parse(fs.readFileSync(path.join(__dirname, "card-packs.json"), "utf8"));
+        send(res, 200, { packs: config.packs.map(pack => ({ id: pack.id, name: pack.name })) });
+        return true;
+    }
+
     if (route.startsWith("/api/admin/players/") && route.includes("/packs/") && req.method === "PUT") {
         if (admin.rank !== "owner" && admin.rank !== "admin") { send(res, 403, { error: "Admin access required." }); return true; }
         const match = route.match(/^\/api\/admin\/players\/([A-Za-z0-9_-]+)\/packs\/([a-z0-9-]+)$/);
@@ -376,10 +383,15 @@ async function handleAdminManagement(req, res, url) {
         if (!match || !packIds.has(match[2])) { send(res, 400, { error: "Invalid player or pack ID." }); return true; }
         let body;
         try { body = await readJson(req); } catch (error) { send(res, 400, { error: error.message }); return true; }
-        if (!Number.isInteger(body.quantity) || body.quantity < 0 || body.quantity > 999) { send(res, 400, { error: "Quantity must be an integer from 0 to 999." }); return true; }
+        // "add" gives more packs; "quantity" sets the exact number.
+        const adding = body.add !== undefined;
+        const amount = adding ? body.add : body.quantity;
+        if (!Number.isInteger(amount) || amount < (adding ? 1 : 0) || amount > (adding ? 100 : 999)) {
+            send(res, 400, { error: adding ? "Give between 1 and 100 packs." : "Quantity must be an integer from 0 to 999." }); return true;
+        }
         const result = await database.getPool().query(
-            "INSERT INTO csy_private.account_pack_inventory (account_id, pack_id, quantity) SELECT id, $2, $3 FROM csy_private.accounts WHERE id = $1 ON CONFLICT (account_id, pack_id) DO UPDATE SET quantity = EXCLUDED.quantity, updated_at = now() RETURNING account_id, pack_id, quantity",
-            [match[1], match[2], body.quantity]
+            "INSERT INTO csy_private.account_pack_inventory AS owned (account_id, pack_id, quantity) SELECT id, $2, $3 FROM csy_private.accounts WHERE id = $1 ON CONFLICT (account_id, pack_id) DO UPDATE SET quantity = LEAST(999, EXCLUDED.quantity + CASE WHEN $4::boolean THEN owned.quantity ELSE 0 END), updated_at = now() RETURNING account_id, pack_id, quantity",
+            [match[1], match[2], amount, adding]
         );
         if (!result.rowCount) { send(res, 404, { error: "Player not found." }); return true; }
         send(res, 200, { inventory: result.rows[0] }); return true;
@@ -428,6 +440,28 @@ async function handlePublicNews(req, res, url) {
     return true;
 }
 
+// Each account gets the starter packs in card-packs.json once, the first time it
+// looks at its packs. That also covers accounts made before starter packs existed.
+async function grantStarterPacks(accountId, config) {
+    const starter = Object.entries(config.starterPacks || {}).filter(([id, count]) =>
+        config.packs.some(pack => pack.id === id) && Number.isInteger(count) && count > 0);
+    if (!starter.length) return 0;
+    const known = await database.getPool().query("SELECT 1 FROM csy_private.starter_pack_grants WHERE account_id = $1", [accountId]);
+    if (known.rowCount) return 0;
+    const client = await database.getPool().connect();
+    try {
+        await client.query("BEGIN");
+        const first = await client.query("INSERT INTO csy_private.starter_pack_grants (account_id, packs) VALUES ($1, $2::jsonb) ON CONFLICT (account_id) DO NOTHING",
+            [accountId, JSON.stringify(Object.fromEntries(starter))]);
+        if (first.rowCount) for (const [id, count] of starter) await client.query(
+            "INSERT INTO csy_private.account_pack_inventory AS owned (account_id, pack_id, quantity) VALUES ($1, $2, $3) ON CONFLICT (account_id, pack_id) DO UPDATE SET quantity = LEAST(999, owned.quantity + EXCLUDED.quantity), updated_at = now()",
+            [accountId, id, count]);
+        await client.query("COMMIT");
+        return first.rowCount ? starter.reduce((sum, [, count]) => sum + count, 0) : 0;
+    } catch (error) { try { await client.query("ROLLBACK"); } catch {} throw error; }
+    finally { client.release(); }
+}
+
 async function handleAccountCollection(req, res, url) {
     const route = url.pathname;
     if (!["/api/account/collection", "/api/account/packs", "/api/account/packs/open"].includes(route)) return false;
@@ -445,9 +479,10 @@ async function handleAccountCollection(req, res, url) {
     const config = JSON.parse(fs.readFileSync(path.join(__dirname, "card-packs.json"), "utf8"));
     if (route === "/api/account/packs") {
         if (req.method !== "GET") { send(res, 405, { error: "Method not allowed." }, { Allow: "GET" }); return true; }
+        const starterPacks = await grantStarterPacks(accountSession.account.id, config);
         const result = await database.getPool().query("SELECT pack_id, quantity FROM csy_private.account_pack_inventory WHERE account_id = $1", [accountSession.account.id]);
         const owned = new Map(result.rows.map(row => [row.pack_id, row.quantity]));
-        send(res, 200, { packs: config.packs.map(p => ({ id: p.id, name: p.name, description: p.description, cardsPerOpen: p.cardsPerOpen, quantity: owned.get(p.id) || 0 })) });
+        send(res, 200, { starterPacks, packs: config.packs.map(p => ({ id: p.id, name: p.name, description: p.description, cardsPerOpen: p.cardsPerOpen, quantity: owned.get(p.id) || 0 })) });
         return true;
     }
     if (req.method !== "POST") { send(res, 405, { error: "Method not allowed." }, { Allow: "POST" }); return true; }
@@ -478,10 +513,14 @@ async function handleAccountCollection(req, res, url) {
         const pool = pack.poolCardIds.slice();
         for (let i = pool.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; }
         const drawn = pool.slice(0, pack.cardsPerOpen).map(id => CARD_CATALOG.find(card => card.id === id));
-        for (const card of drawn) await client.query(
-            "INSERT INTO csy_private.account_card_inventory (account_id, card_id, quantity) VALUES ($1, $2, 1) ON CONFLICT (account_id, card_id) DO UPDATE SET quantity = LEAST(999, csy_private.account_card_inventory.quantity + 1), updated_at = now()",
-            [accountSession.account.id, card.id]);
-        const resultCards = drawn.map(card => ({ id: card.id, name: card.name, symbol: card.symbol || "✦", description: card.description || "", rarity: card.rarity || "common", resource: card.resource || "astral-magik" }));
+        const newCards = new Set();
+        for (const card of drawn) {
+            const added = await client.query(
+                "INSERT INTO csy_private.account_card_inventory (account_id, card_id, quantity) VALUES ($1, $2, 1) ON CONFLICT (account_id, card_id) DO UPDATE SET quantity = LEAST(999, csy_private.account_card_inventory.quantity + 1), updated_at = now() RETURNING quantity",
+                [accountSession.account.id, card.id]);
+            if (added.rows[0].quantity === 1) newCards.add(card.id);
+        }
+        const resultCards = drawn.map(card => ({ id: card.id, name: card.name, symbol: card.symbol || "✦", description: card.description || "", rarity: card.rarity || "common", resource: card.resource || "astral-magik", isNew: newCards.has(card.id) }));
         await client.query("INSERT INTO csy_private.pack_openings (account_id, request_id, pack_id, cards) VALUES ($1, $2, $3, $4::jsonb)", [accountSession.account.id, body.requestId, pack.id, JSON.stringify(resultCards)]);
         await client.query("COMMIT");
         send(res, 200, { packId: pack.id, cards: resultCards, remaining: spent.rows[0].quantity, replayed: false });

@@ -34,3 +34,15 @@ test("pack opening uses owned pack inventory and stores idempotent results trans
     assert.match(migration, /UNIQUE \(account_id, request_id\)/);
     assert.match(migration, /REFERENCES csy_private\.accounts\(id\) ON DELETE CASCADE/);
 });
+
+test("starter packs name real packs and are recorded once per account", () => {
+    const starter = Object.entries(config.starterPacks);
+    assert.ok(starter.length);
+    for (const [id, count] of starter) {
+        assert.ok(config.packs.some(pack => pack.id === id), id);
+        assert.ok(Number.isInteger(count) && count > 0 && count <= 100, id);
+    }
+    const starterMigration = fs.readFileSync(path.join(root, "migrations", "011_starter_packs.sql"), "utf8");
+    assert.match(starterMigration, /account_id text PRIMARY KEY/);
+    assert.match(handler, /INSERT INTO csy_private\.starter_pack_grants[\s\S]{0,120}ON CONFLICT \(account_id\) DO NOTHING/);
+});

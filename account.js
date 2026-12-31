@@ -45,7 +45,7 @@ async function api(path, options = {}) {
 
 function displayAccount(player) {
     usernameElement.textContent = player.username;
-    idElement.textContent = player.id;
+    idElement.textContent = player.playerNumber || "Not set yet";
     rankElement.textContent = player.rank;
     createdElement.textContent = formatDate(player.createdAt);
     emailElement.textContent = "Loading email status…";
