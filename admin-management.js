@@ -462,9 +462,39 @@ async function grantStarterPacks(accountId, config) {
     finally { client.release(); }
 }
 
+// One free pack every freePackHours, timed by the database's clock. They don't stack.
+function freePackSeconds(config) {
+    return Number.isInteger(config.freePackHours) && config.freePackHours > 0 ? config.freePackHours * 3600 : 0;
+}
+
+async function freePackStatus(accountId, config) {
+    const every = freePackSeconds(config);
+    if (!every) return null;
+    const result = await database.getPool().query(
+        "SELECT GREATEST(0, CEIL($2::int - EXTRACT(EPOCH FROM now() - claimed_at)))::int AS wait FROM csy_private.free_pack_claims WHERE account_id = $1", [accountId, every]);
+    return { everyHours: config.freePackHours, readyInSeconds: result.rowCount ? result.rows[0].wait : 0 };
+}
+
+async function claimFreePack(accountId, packId, config) {
+    const client = await database.getPool().connect();
+    try {
+        await client.query("BEGIN");
+        // Only one of several claims at once can pass: the others wait here, then see the new time.
+        const claimed = await client.query(
+            "INSERT INTO csy_private.free_pack_claims AS last (account_id) VALUES ($1) ON CONFLICT (account_id) DO UPDATE SET claimed_at = now() WHERE last.claimed_at <= now() - make_interval(secs => $2::int)",
+            [accountId, freePackSeconds(config)]);
+        if (claimed.rowCount) await client.query(
+            "INSERT INTO csy_private.account_pack_inventory AS owned (account_id, pack_id, quantity) VALUES ($1, $2, 1) ON CONFLICT (account_id, pack_id) DO UPDATE SET quantity = LEAST(999, owned.quantity + 1), updated_at = now()",
+            [accountId, packId]);
+        await client.query("COMMIT");
+        return claimed.rowCount > 0;
+    } catch (error) { try { await client.query("ROLLBACK"); } catch {} throw error; }
+    finally { client.release(); }
+}
+
 async function handleAccountCollection(req, res, url) {
     const route = url.pathname;
-    if (!["/api/account/collection", "/api/account/packs", "/api/account/packs/open"].includes(route)) return false;
+    if (!["/api/account/collection", "/api/account/packs", "/api/account/packs/claim", "/api/account/packs/open"].includes(route)) return false;
     if (!postgresAccountStorageEnabled()) { send(res, 503, { error: "Card systems require PostgreSQL account storage." }); return true; }
     const accountSession = await accountForSession(req);
     if (!accountSession) { send(res, 401, { error: "Sign in to manage your cards and packs." }); return true; }
@@ -482,13 +512,23 @@ async function handleAccountCollection(req, res, url) {
         const starterPacks = await grantStarterPacks(accountSession.account.id, config);
         const result = await database.getPool().query("SELECT pack_id, quantity FROM csy_private.account_pack_inventory WHERE account_id = $1", [accountSession.account.id]);
         const owned = new Map(result.rows.map(row => [row.pack_id, row.quantity]));
-        send(res, 200, { starterPacks, packs: config.packs.map(p => ({ id: p.id, name: p.name, description: p.description, cardsPerOpen: p.cardsPerOpen, quantity: owned.get(p.id) || 0 })) });
+        const freePack = await freePackStatus(accountSession.account.id, config);
+        send(res, 200, { starterPacks, freePack, packs: config.packs.map(p => ({ id: p.id, name: p.name, description: p.description, cardsPerOpen: p.cardsPerOpen, quantity: owned.get(p.id) || 0 })) });
         return true;
     }
     if (req.method !== "POST") { send(res, 405, { error: "Method not allowed." }, { Allow: "POST" }); return true; }
     if (!isAllowedOrigin(req)) { send(res, 403, { error: "Cross-origin request rejected." }); return true; }
     let body;
     try { body = await readJson(req); } catch (error) { send(res, 400, { error: error.message }); return true; }
+    if (route === "/api/account/packs/claim") {
+        if (!freePackSeconds(config)) { send(res, 404, { error: "Free packs are turned off." }); return true; }
+        if (!config.packs.some(p => p.id === body?.packId)) { send(res, 400, { error: "Choose one of the packs." }); return true; }
+        const claimed = await claimFreePack(accountSession.account.id, body.packId, config);
+        const freePack = await freePackStatus(accountSession.account.id, config);
+        if (claimed) send(res, 200, { packId: body.packId, freePack });
+        else send(res, 409, { error: "Your next free pack isn't ready yet.", freePack });
+        return true;
+    }
     if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some(k => !["packId", "requestId"].includes(k)) ||
         typeof body.packId !== "string" || typeof body.requestId !== "string" ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.requestId)) {
