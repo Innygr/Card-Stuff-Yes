@@ -97,8 +97,12 @@
         "Sign in": "Me connecter",
         "View profile": "Voir mon profil",
         "Rank": "Rang",
+        "Owner": "Propriétaire",
+        "Admin": "Admin",
+        "Moderator": "Modération",
+        "Player": "Joueur",
         "Rating": "Classement",
-        "Sign in to see your profile and ELO.": "Connecte-toi pour voir ton profil et ton ELO.",
+        "Sign in to see your profile.": "Connecte-toi pour voir ton profil.",
         "Made by Innygr and Mythic": "Créé par Innygr et Mythic",
 
         // How to Play
