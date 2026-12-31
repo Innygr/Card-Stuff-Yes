@@ -10,6 +10,10 @@
    ================================================================ */
 
 
+/* Fonts and the shared buttons, inputs, scenes and headings. */
+@import url("./base.css");
+
+
 /* ================================================================
    MAIN COLOR PALETTE
    ================================================================ */
@@ -21,16 +25,16 @@
        ------------------------------------------------------------ */
 
     --color-background:
-        #111111;
+        #234a73;
 
     --color-background-secondary:
-        #1c1c1c;
+        #1b3b5e;
 
     --color-background-tertiary:
-        #242424;
+        #152f4c;
 
     --color-background-hover:
-        #303030;
+        #2e5c8c;
 
 
     /* ------------------------------------------------------------
@@ -41,10 +45,10 @@
         #ffffff;
 
     --color-text-secondary:
-        #aaaaaa;
+        #d3e2f1;
 
     --color-text-muted:
-        #888888;
+        #b0c7de;
 
 
     /* ------------------------------------------------------------
@@ -52,10 +56,10 @@
        ------------------------------------------------------------ */
 
     --color-border:
-        #383838;
+        #0e2036;
 
     --color-border-light:
-        #444444;
+        #0e2036;
 
 
     /* ------------------------------------------------------------
@@ -63,13 +67,13 @@
        ------------------------------------------------------------ */
 
     --color-button:
-        #444444;
+        #cfe4f7;
 
     --color-button-hover:
-        #555555;
+        #ffffff;
 
     --color-button-text:
-        #ffffff;
+        #0e2036;
 
 
     /* ------------------------------------------------------------
@@ -77,13 +81,13 @@
        ------------------------------------------------------------ */
 
     --color-input:
-        #292929;
+        #eef5fc;
 
     --color-input-border:
-        #444444;
+        #0e2036;
 
     --color-input-text:
-        #ffffff;
+        #0e2036;
 
 
     /* ------------------------------------------------------------
@@ -91,10 +95,76 @@
        ------------------------------------------------------------ */
 
     --color-link:
-        #aaaaaa;
+        #f7ce76;
 
     --color-link-hover:
         #ffffff;
+
+
+    /* ------------------------------------------------------------
+       THE SCENE
+
+       Sky, clouds and grass, as in the card art. Used by the big
+       pictures on the landing page and homepage.
+       ------------------------------------------------------------ */
+
+    --color-sky-light:
+        #f3f8fd;
+
+    --color-sky:
+        #bcd9f4;
+
+    --color-grass:
+        #83b56b;
+
+    --color-ink:
+        #0e2036;
+
+
+    /* The one main action on a screen. */
+
+    --color-main-action:
+        #f7ce76;
+
+    --color-main-action-hover:
+        #ffe2a3;
+
+
+    /* Health bars. */
+
+    --color-health:
+        #83c46b;
+
+    --color-health-rival:
+        #ec8379;
+
+
+    /* Grey card stock, from the card frames. */
+
+    --color-card:
+        #625e5e;
+
+
+    /* ------------------------------------------------------------
+       THE FIVE MAGIK COLORS
+
+       Always shown together with the Magik's name.
+       ------------------------------------------------------------ */
+
+    --color-magik:
+        #8cc4f2;
+
+    --color-astral-magik:
+        #b9a2f0;
+
+    --color-gilded-magik:
+        #f2c14f;
+
+    --color-blood-magik:
+        #ec8379;
+
+    --color-dark-magik:
+        #8d93ad;
 
 
     /* ------------------------------------------------------------
@@ -102,13 +172,13 @@
        ------------------------------------------------------------ */
 
     --color-warning-background:
-        #493d00;
+        #f7ce76;
 
     --color-warning-border:
-        #806d00;
+        #0e2036;
 
     --color-warning-text:
-        #ffffff;
+        #0e2036;
 
 
     /* ------------------------------------------------------------
@@ -116,10 +186,10 @@
        ------------------------------------------------------------ */
 
     --color-overlay:
-        rgba(0, 0, 0, 0.78);
+        rgba(14, 32, 54, 0.82);
 
     --color-zoom-card:
-        #222222;
+        #1b3b5e;
 
 
     /* ------------------------------------------------------------
@@ -130,13 +200,13 @@
        ------------------------------------------------------------ */
 
     --color-success:
-        #4caf50;
+        #a9dc8e;
 
     --color-error:
-        #f44336;
+        #ffb0a6;
 
     --color-info:
-        #2196f3;
+        #a9d2fa;
 
 
     /* ------------------------------------------------------------
@@ -150,7 +220,7 @@
         #ffd700;
 
     --color-moderator:
-        #55aaff;
+        #8cc8ff;
 
     --color-player:
         #ffffff;
@@ -163,19 +233,19 @@
        ------------------------------------------------------------ */
 
     --color-rarity-common:
-        #aaaaaa;
+        #8d8787;
 
     --color-rarity-uncommon:
-        #55aa55;
+        #6fae5b;
 
     --color-rarity-rare:
-        #5599ff;
+        #4f97e0;
 
     --color-rarity-epic:
-        #aa55ff;
+        #a77be0;
 
     --color-rarity-legendary:
-        #ffaa00;
+        #f2b545;
 
 
     /* ------------------------------------------------------------
@@ -184,6 +254,18 @@
        These aren't colors, but keeping global design variables
        here can make the entire site easier to theme later.
        ------------------------------------------------------------ */
+
+    --font-display:
+        "Grandstander", "Trebuchet MS", Verdana, sans-serif;
+
+    --font-body:
+        "Familjen Grotesk", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+    --radius:
+        10px;
+
+    --outline:
+        2px solid var(--color-ink);
 
     --global-transition-speed:
         0.15s;

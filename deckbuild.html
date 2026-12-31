@@ -28,12 +28,10 @@
     >
 
     <!-- Deck Builder-specific styling. -->
-    <link
-        rel="stylesheet"
-        href="/deckbuild.css"
-    >
-
+    <link rel="stylesheet" href="/card-frame.css">
     <link rel="stylesheet" href="/mobile.css">
+    <link rel="stylesheet" href="/deckbuild.css">
+
 
 </head>
 
@@ -47,24 +45,24 @@
     <header class="deckbuild-header">
 
         <a
-            class="back-button"
+            class="back-button button"
             href="/homepage.html"
         >
-            ← BACK
+            ← Back
         </a>
 
 
         <h1>
-            DECK BUILDER
+            Deck builder
         </h1>
 
 
         <button
             id="save-deck-button"
-            class="save-button"
+            class="save-button primary-button"
             type="button"
         >
-            SAVE DECK
+            Save deck
         </button>
 
     </header>
@@ -81,7 +79,7 @@
         <section class="deck-section">
             <div class="section-heading">
                 <div>
-                    <h2>SAVED DECKS</h2>
+                    <h2>Saved decks</h2>
                     <p class="section-subtitle">Load or remove a deck saved to your account.</p>
                 </div>
             </div>
@@ -89,16 +87,16 @@
                 <select id="saved-decks" aria-label="Saved decks">
                     <option value="">Choose a saved deck</option>
                 </select>
-                <button id="load-deck-button" type="button">LOAD</button>
-                <button id="new-deck-button" type="button">NEW</button>
-                <button id="delete-deck-button" type="button">DELETE</button>
+                <button id="load-deck-button" type="button">Load</button>
+                <button id="new-deck-button" type="button">New</button>
+                <button id="delete-deck-button" type="button">Delete</button>
             </div>
             <label for="deck-name">Deck name</label>
             <input id="deck-name" maxlength="40" placeholder="My deck" autocomplete="off">
         </section>
 
         <!-- ====================================================
-             CURRENT DECK
+             Current deck
              ==================================================== -->
 
         <section class="deck-section">
@@ -108,7 +106,7 @@
                 <div>
 
                     <h2>
-                        CURRENT DECK
+                        Current deck
                     </h2>
 
                     <p
@@ -153,11 +151,11 @@
                 <div>
 
                     <h2>
-                        CARD CATALOG
+                        Your cards
                     </h2>
 
                     <p class="section-subtitle">
-                        Only cards in your collection can be added. Your owned copy count limits how many of each card can go in a deck.
+                        Add as many copies of a card as you own.
                     </p>
 
                 </div>
@@ -248,6 +246,7 @@
 
     <script src="/runtime-config.js" defer></script>
     <script src="/api.js" defer></script>
+    <script src="/card-frame.js" defer></script>
 
     <script
         src="/deckbuild.js"

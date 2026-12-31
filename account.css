@@ -19,10 +19,7 @@ body {
 
     min-height: 100vh;
 
-    font-family:
-        Arial,
-        Helvetica,
-        sans-serif;
+    font-family: var(--font-body);
 
     background:
         var(--color-background);
@@ -47,9 +44,7 @@ body {
         0
         20px;
 
-    border-bottom:
-        1px solid
-        var(--color-border);
+    border-bottom: var(--outline);
 }
 
 
@@ -119,9 +114,7 @@ body {
 
     padding-top: 26px;
 
-    border-top:
-        1px solid
-        var(--color-border);
+    border-top: var(--outline);
 }
 
 
@@ -146,7 +139,7 @@ body {
     color:
         var(--color-text-secondary);
 
-    font-size: 14px;
+    font-size: 15px;
 }
 
 
@@ -173,16 +166,14 @@ body {
     background:
         var(--color-background-secondary);
 
-    border:
-        1px solid
-        var(--color-border);
+    border: var(--outline);
 
-    border-radius: 8px;
+    border-radius: 14px;
 }
 
 
 .account-label {
-    font-weight: bold;
+    font-weight: 600;
 
     color:
         var(--color-text-secondary);
@@ -213,11 +204,9 @@ body {
     background:
         var(--color-background-secondary);
 
-    border:
-        1px solid
-        var(--color-border);
+    border: var(--outline);
 
-    border-radius: 8px;
+    border-radius: 14px;
 }
 
 
@@ -237,11 +226,9 @@ body {
         5px
         9px;
 
-    border:
-        1px solid
-        var(--color-border-light);
+    border: var(--outline);
 
-    border-radius: 999px;
+    border-radius: var(--radius);
 
     color:
         var(--color-warning-text);
@@ -249,9 +236,9 @@ body {
     background:
         var(--color-warning-background);
 
-    font-size: 12px;
+    font-size: 15px;
 
-    font-weight: bold;
+    font-weight: 600;
 }
 
 
@@ -272,7 +259,7 @@ body {
     color:
         var(--color-text-secondary);
 
-    font-size: 14px;
+    font-size: 15px;
 }
 
 
@@ -283,13 +270,9 @@ body {
         11px
         12px;
 
-    border:
-        1px solid
-        var(--color-input-border);
+    border: var(--outline);
 
-    border-radius: 7px;
-
-    outline: none;
+    border-radius: var(--radius);
 
     background:
         var(--color-input);
@@ -323,11 +306,9 @@ body {
         11px
         17px;
 
-    border:
-        1px solid
-        var(--color-border-light);
+    border: var(--outline);
 
-    border-radius: 7px;
+    border-radius: var(--radius);
 
     background:
         var(--color-button);
@@ -337,9 +318,9 @@ body {
 
     font-family: inherit;
 
-    font-size: 14px;
+    font-size: 15px;
 
-    font-weight: bold;
+    font-weight: 600;
 
     cursor: pointer;
 
@@ -381,7 +362,7 @@ body {
     color:
         var(--color-text-secondary);
 
-    font-size: 14px;
+    font-size: 15px;
 }
 
 
@@ -409,7 +390,7 @@ body {
         1px solid
         var(--color-success);
 
-    border-radius: 8px;
+    border-radius: 14px;
 
     color:
         var(--color-success);
@@ -439,11 +420,9 @@ body {
     background:
         var(--color-background-secondary);
 
-    border:
-        1px solid
-        var(--color-border);
+    border: var(--outline);
 
-    border-radius: 8px;
+    border-radius: 14px;
 }
 
 
@@ -451,7 +430,7 @@ body {
     color:
         var(--color-text-muted);
 
-    font-size: 13px;
+    font-size: 15px;
 }
 
 
@@ -507,5 +486,8 @@ body {
 
 
 .account-game-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
-.account-game-links a{display:inline-block;padding:10px 14px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-background-secondary);color:var(--color-link);text-decoration:none;font-weight:700}
+.account-game-links a{display:inline-block;padding:10px 14px;border: var(--outline);border-radius: 14px;background:var(--color-background-secondary);color:var(--color-link);text-decoration:none;font-weight: 600}
 .account-game-links a:hover{border-color:var(--color-link)}
+
+/* The header already draws a line here. */
+.account-container > .account-section:first-child { margin-top: 0; border-top: 0; }

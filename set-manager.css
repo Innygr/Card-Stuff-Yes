@@ -14,10 +14,7 @@ body {
 
     min-height: 100vh;
 
-    font-family:
-        Arial,
-        Helvetica,
-        sans-serif;
+    font-family: var(--font-body);
 
     background:
         var(--color-background);
@@ -45,9 +42,7 @@ body {
         0
         20px;
 
-    border-bottom:
-        1px solid
-        var(--color-border);
+    border-bottom: var(--outline);
 }
 
 
@@ -106,11 +101,9 @@ body {
     background:
         var(--color-background-secondary);
 
-    border:
-        1px solid
-        var(--color-border);
+    border: var(--outline);
 
-    border-radius: 8px;
+    border-radius: 14px;
 }
 
 
@@ -141,7 +134,7 @@ body {
     color:
         var(--color-text-secondary);
 
-    font-size: 14px;
+    font-size: 15px;
 }
 
 
@@ -171,9 +164,9 @@ label {
     color:
         var(--color-text-secondary);
 
-    font-size: 14px;
+    font-size: 15px;
 
-    font-weight: bold;
+    font-weight: 600;
 }
 
 
@@ -186,11 +179,9 @@ textarea {
         11px
         12px;
 
-    border:
-        1px solid
-        var(--color-input-border);
+    border: var(--outline);
 
-    border-radius: 6px;
+    border-radius: var(--radius);
 
     background:
         var(--color-input);
@@ -202,8 +193,7 @@ textarea {
 
     font-size: 15px;
 
-    outline: none;
-}
+    }
 
 
 textarea {
@@ -223,11 +213,9 @@ textarea:focus {
 
 button,
 .file-button {
-    border:
-        1px solid
-        var(--color-border-light);
+    border: var(--outline);
 
-    border-radius: 6px;
+    border-radius: var(--radius);
 
     padding:
         10px
@@ -241,9 +229,9 @@ button,
 
     font-family: inherit;
 
-    font-size: 14px;
+    font-size: 15px;
 
-    font-weight: bold;
+    font-weight: 600;
 
     cursor: pointer;
 
@@ -268,13 +256,7 @@ button:hover,
 }
 
 
-.primary-button {
-    background:
-        var(--color-link);
-
-    color:
-        var(--color-background);
-}
+.primary-button { background: var(--color-main-action); color: var(--color-button-text); }
 
 
 .primary-button:hover {
@@ -305,11 +287,9 @@ button:hover,
     background:
         var(--color-background-tertiary);
 
-    border:
-        1px solid
-        var(--color-border);
+    border: var(--outline);
 
-    border-radius: 8px;
+    border-radius: 14px;
 }
 
 
@@ -336,7 +316,7 @@ button:hover,
     color:
         var(--color-text-muted);
 
-    font-size: 12px;
+    font-size: 15px;
 
     word-break: break-all;
 }
@@ -367,7 +347,7 @@ button:hover,
     color:
         var(--color-text-secondary);
 
-    font-size: 11px;
+    font-size: 15px;
 }
 
 
@@ -453,11 +433,9 @@ button:hover,
     background:
         var(--color-background-tertiary);
 
-    border:
-        1px solid
-        var(--color-border);
+    border: var(--outline);
 
-    border-radius: 6px;
+    border-radius: var(--radius);
 }
 
 
@@ -505,7 +483,7 @@ button:hover,
     color:
         var(--color-text-secondary);
 
-    font-size: 13px;
+    font-size: 15px;
 }
 
 
@@ -561,11 +539,9 @@ button:hover,
     background:
         var(--color-zoom-card);
 
-    border:
-        1px solid
-        var(--color-border-light);
+    border: var(--outline);
 
-    border-radius: 8px;
+    border-radius: 14px;
 }
 
 
@@ -612,9 +588,7 @@ button:hover,
 
     padding-top: 10px;
 
-    border-top:
-        1px solid
-        var(--color-border);
+    border-top: var(--outline);
 }
 
 
@@ -665,8 +639,8 @@ button:hover,
     align-items: end;
     gap: 10px;
     padding: 12px;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border: var(--outline);
+    border-radius: 14px;
 }
 
 .ability-effect-row label {
@@ -681,7 +655,7 @@ button:hover,
 .ability-effects:empty::after {
     content: "No effects added yet.";
     color: var(--color-text-secondary);
-    font-size: 13px;
+    font-size: 15px;
 }
 
 @media (max-width: 650px) {
@@ -689,3 +663,5 @@ button:hover,
         grid-template-columns: 1fr 1fr;
     }
 }
+
+.panel > .section-heading:not(:has(button)) { display: block; }

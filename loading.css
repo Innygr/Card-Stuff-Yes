@@ -37,10 +37,7 @@ body {
 
     margin: 0;
 
-    font-family:
-        Arial,
-        Helvetica,
-        sans-serif;
+    font-family: var(--font-body);
 
     background:
         var(--color-background);
@@ -94,16 +91,15 @@ body {
    ================================================================ */
 
 .loading-title {
+    font-family: var(--font-display);
 
     margin: 0;
 
     font-size: clamp(28px, 6vw, 48px);
 
-    font-weight: bold;
+    font-weight: 600;
 
-    letter-spacing: 0.04em;
-
-}
+    }
 
 
 /* ================================================================
@@ -138,7 +134,7 @@ body {
 
     line-height: 1;
 
-    font-weight: bold;
+    font-weight: 600;
 
 }
 
@@ -233,8 +229,7 @@ body {
     background:
         var(--color-background-tertiary);
 
-    border:
-        1px solid var(--color-border);
+    border: var(--outline);
 
     border-radius:
         999px;
@@ -277,7 +272,7 @@ body {
     color:
         var(--color-text-secondary);
 
-    font-size: 14px;
+    font-size: 15px;
 
 }
 

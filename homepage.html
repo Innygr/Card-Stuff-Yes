@@ -51,7 +51,8 @@
     <link rel="stylesheet" href="./mobile.css">
 
     <link rel="stylesheet" href="./homepage-alerts.css">
-<link rel="stylesheet" href="./i18n.css">
+<link rel="stylesheet" href="./card-frame.css">
+    <link rel="stylesheet" href="./i18n.css">
     <script src="./i18n-fr.js" defer></script>
     <script src="./i18n.js" defer></script>
 <script src="./homepage-alerts.js" defer></script>
@@ -252,7 +253,7 @@
 
         <!-- Website/game name. -->
         <div class="site-title">
-            CARD STUFF YES
+            Card Stuff Yes
         </div>
 
 
@@ -299,164 +300,97 @@
 
 
         <!-- ====================================================
-             HERO
+             PLAY
+
+             homepage.js finds these buttons by id.
              ==================================================== -->
 
-        <section class="hero-section">
+        <section class="scene home-scene">
 
-            <h1>
-                CARD STUFF YES
-            </h1>
+            <div class="home-play">
 
+                <h1>
+                    Up for a game?
+                </h1>
 
-            <p class="hero-subtitle">
-                Multiplayer Card Game
-            </p>
+                <p>
+                    Find someone online, or practise against the computer with your own deck.
+                </p>
 
+                <div class="home-actions">
 
-            <!-- Main homepage buttons. -->
-            <div class="main-actions">
+                    <button
+                        id="pvp-button"
+                        class="primary-button"
+                        type="button"
+                    >
+                        Play online
+                    </button>
 
+                    <button
+                        id="play-button"
+                        type="button"
+                    >
+                        Practise solo
+                    </button>
 
-                <!-- Play the game. -->
-                <button
-                    id="play-button"
-                    class="main-button"
-                    type="button"
-                >
-                    PLAY
-                </button>
-
-
-                <!-- Open online player-versus-player matches. -->
-                <button
-                    id="pvp-button"
-                    class="main-button"
-                    type="button"
-                >
-                    ONLINE PVP
-                </button>
-
-                <!-- Open the deck builder. -->
-                <button
-                    id="deck-button"
-                    class="main-button"
-                    type="button"
-                >
-                    DECK BUILDER
-                </button>
-
-
-                <!-- Open the news page. -->
-                <button
-                    id="news-button"
-                    class="main-button"
-                    type="button"
-                >
-                    NEWS
-                </button>
-
-
-                <!-- Open the rules. -->
-                <button
-                    id="how-to-play-button"
-                    class="main-button"
-                    type="button"
-                >
-                    HOW TO PLAY
-                </button>
-
-
-                <!-- Open settings. -->
-                <button
-                    id="settings-button"
-                    class="main-button"
-                    type="button"
-                >
-                    SETTINGS
-                </button>
+                </div>
 
             </div>
+
+            <img
+                class="home-neginny"
+                src="./NegInny.png"
+                alt=""
+                width="1128"
+                height="1143"
+                draggable="false"
+            >
 
         </section>
 
 
         <!-- ====================================================
-             SERVER STATUS
+             MENU
              ==================================================== -->
 
-        <section class="server-section">
+        <nav class="menu-cards" aria-label="Game menu">
 
-            <h2>
-                SERVER
-            </h2>
+            <button id="deck-button" class="menu-card card-frame" data-resource="astral-magik" type="button">
+                <span class="card-frame-art" aria-hidden="true">⌘</span>
+                <span class="card-frame-band">Deck builder</span>
+                <span class="card-frame-text">Choose the cards you play with.</span>
+            </button>
+            <a class="menu-card card-frame" data-resource="gilded-magik" href="./packs.html">
+                <span class="card-frame-art" aria-hidden="true">✹</span>
+                <span class="card-frame-band">Open packs</span>
+                <span class="card-frame-text">See which cards you get.</span>
+            </a>
+            <a class="menu-card card-frame" data-resource="magik" href="./collection.html">
+                <span class="card-frame-art" aria-hidden="true">❖</span>
+                <span class="card-frame-band">My collection</span>
+                <span class="card-frame-text">Look through your cards.</span>
+            </a>
+            <button id="how-to-play-button" class="menu-card card-frame" data-resource="blood-magik" type="button">
+                <span class="card-frame-art" aria-hidden="true">✚</span>
+                <span class="card-frame-band">How to play</span>
+                <span class="card-frame-text">Learn the rules.</span>
+            </button>
+            <button id="news-button" class="menu-card card-frame" data-resource="magik" type="button">
+                <span class="card-frame-art" aria-hidden="true">☼</span>
+                <span class="card-frame-band">News</span>
+                <span class="card-frame-text">Read what changed.</span>
+            </button>
+            <button id="settings-button" class="menu-card card-frame" data-resource="dark-magik" type="button">
+                <span class="card-frame-art" aria-hidden="true">☾</span>
+                <span class="card-frame-band">Settings</span>
+                <span class="card-frame-text">Set sound, motion and display.</span>
+            </button>
 
-
-            <!-- Server online/offline status. -->
-            <div class="server-status">
-
-                <span
-                    id="server-status-dot"
-                    class="status-dot"
-                    aria-hidden="true"
-                >
-                    ●
-                </span>
-
-
-                <span id="server-status-text">
-                    Checking server...
-                </span>
-
-            </div>
-
-
-            <!-- Connected players. -->
-            <div class="server-stat">
-
-                <span>
-                    Players Online:
-                </span>
-
-
-                <strong id="players-online">
-                    0
-                </strong>
-
-            </div>
+        </nav>
 
 
-            <!-- Players waiting for a match. -->
-            <div class="server-stat">
-
-                <span>
-                    Players in Queue:
-                </span>
-
-
-                <strong id="players-queue">
-                    0
-                </strong>
-
-            </div>
-
-
-            <!-- Players currently in battles. -->
-            <div class="server-stat">
-
-                <span>
-                    Players in Battle:
-                </span>
-
-
-                <strong id="players-battle">
-                    0
-                </strong>
-
-            </div>
-
-        </section>
-
+        <div class="home-info">
 
         <!-- ====================================================
              YOUR PROFILE
@@ -468,9 +402,8 @@
         >
 
             <h2>
-                YOUR PROFILE
+                Your profile
             </h2>
-
 
             <!--
                 homepage.js replaces this with the signed-in
@@ -488,15 +421,56 @@
 
 
         <!-- ====================================================
+             SERVER STATUS
+             ==================================================== -->
+
+        <section class="server-section">
+
+            <h2>
+                Who's around
+            </h2>
+
+            <div class="server-status">
+
+                <span
+                    id="server-status-dot"
+                    class="status-dot"
+                    aria-hidden="true"
+                >
+                    ●
+                </span>
+
+                <span id="server-status-text">
+                    Checking server...
+                </span>
+
+            </div>
+
+            <div class="server-stat">
+                <span>Online</span>
+                <strong id="players-online">0</strong>
+            </div>
+
+            <div class="server-stat">
+                <span>Waiting for a match</span>
+                <strong id="players-queue">0</strong>
+            </div>
+
+            <div class="server-stat">
+                <span>In a battle</span>
+                <strong id="players-battle">0</strong>
+            </div>
+
+        </section>
+
+        </div>
+
+
+        <!-- ====================================================
              FOOTER
              ==================================================== -->
 
         <footer class="site-footer">
-
-            <div class="footer-title">
-                Card Stuff Yes
-            </div>
-
 
             <div class="footer-credit">
                 Made by Innygr and Mythic

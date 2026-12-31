@@ -1,0 +1,111 @@
+/*
+ * Card Stuff Yes: the pieces every page shares.
+ *
+ * colors.css loads this file, so pages only link colors.css. Everything
+ * wrapped in :where() has no specificity: any class in a page's own CSS
+ * overrides it.
+ */
+@import url("./fonts.css");
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { min-height: 100%; color-scheme: dark; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.5;
+}
+
+:where(h1, h2, h3) {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+:where(h1) { font-size: clamp(34px, 6vw, 52px); }
+:where(h2) { font-size: 25px; }
+:where(h3) { font-size: 19px; }
+
+:where(p) { max-width: 70ch; }
+:where(a) { color: var(--color-link); text-underline-offset: 3px; }
+:where(a:hover) { color: var(--color-link-hover); }
+
+:where(button, .button, input, select, textarea) { font: inherit; }
+
+:where(button, .button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 18px;
+    border: var(--outline);
+    border-radius: var(--radius);
+    background: var(--color-button);
+    color: var(--color-button-text);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--global-transition-speed);
+}
+:where(button, .button):where(:hover:not(:disabled)) { background: var(--color-button-hover); color: var(--color-button-text); }
+:where(button, .button):where(:disabled) { opacity: .5; cursor: not-allowed; }
+
+/* The main thing to do on a screen: use it once. */
+.primary-button { background: var(--color-main-action); }
+.primary-button:hover:not(:disabled) { background: var(--color-main-action-hover); }
+
+:where(input:not([type="checkbox"], [type="range"], [type="radio"]), select, textarea) {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: var(--outline);
+    border-radius: var(--radius);
+    background: var(--color-input);
+    color: var(--color-input-text);
+    color-scheme: light;
+}
+::placeholder { color: #55687d; opacity: 1; }
+
+:where(a, button, .button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid var(--color-main-action);
+    outline-offset: 3px;
+}
+
+/* A picture like the ones on the cards: sky, slow clouds and grass. */
+.scene {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(150deg, var(--color-sky-light), var(--color-sky) 70%);
+    color: var(--color-ink);
+}
+.scene::before, .scene::after { content: ""; position: absolute; z-index: -1; }
+.scene::before {
+    inset: 18px auto auto 0;
+    width: calc(100% + 1100px);
+    height: 210px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1100' height='210' fill='%23fff'%3E%3Cpath d='M90 92h150a24 24 0 0 0 0-48 20 20 0 0 0-14 5 40 40 0 0 0-74-8 28 28 0 0 0-42 16A18 18 0 0 0 90 92zM610 190h118a19 19 0 0 0 0-38 16 16 0 0 0-11 4 32 32 0 0 0-59-6 22 22 0 0 0-33 12 14 14 0 0 0-15 28zM880 76h96a16 16 0 0 0 0-32 13 13 0 0 0-9 3 26 26 0 0 0-48-5 18 18 0 0 0-27 10 12 12 0 0 0-12 24z'/%3E%3C/svg%3E") repeat-x;
+    opacity: .85;
+    animation: clouds 140s linear infinite;
+}
+.scene::after {
+    inset: auto 0 0;
+    height: var(--grass-height, 64px);
+    border-top: var(--outline);
+    background: var(--color-grass);
+}
+@keyframes clouds { from { transform: translateX(-1100px); } to { transform: none; } }
+
+/* The Reduce Motion setting and the device's own setting. */
+html.reduce-motion .scene::before { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+    .scene::before { animation: none; }
+}

@@ -283,18 +283,13 @@
     function renderResources(resources) {
         ui.resourcePools.replaceChildren();
         [
-            ["magik", "Magik"], ["astralMagik", "Astral Magik"],
-            ["gildedMagik", "Gilded Magik"], ["bloodMagik", "Blood Magik"],
-            ["darkMagik", "Dark Magik"]
-        ].forEach(([key, label]) => {
-            const row = document.createElement("div");
-            row.className = "online-resource";
-            const name = document.createElement("span");
-            name.textContent = label;
-            const value = document.createElement("strong");
-            value.textContent = Number(resources[key] || 0) + " / 6";
-            row.append(name, value);
-            ui.resourcePools.appendChild(row);
+            ["magik", "Magik", t("Draw 1 bonus card.")],
+            ["astralMagik", "Astral Magik", t("Attacks deal 1 more damage.")],
+            ["gildedMagik", "Gilded Magik", t("Gain shield equal to the card's cost.")],
+            ["bloodMagik", "Blood Magik", t("Pay 1 health.")],
+            ["darkMagik", "Dark Magik", t("Deal 1 damage that ignores shield.")]
+        ].forEach(([key, label, rule]) => {
+            ui.resourcePools.appendChild(window.CSY_CARD.pool(label, Number(resources[key] || 0), 6, rule));
         });
     }
 
@@ -365,32 +360,28 @@
             button.dataset.affordable = String(affordable);
             button.disabled = !isMyTurn || !affordable || requestBusy;
 
-            const cost = document.createElement("span");
-            cost.className = "card-cost";
             const resourceLabel = ({ magik: "Magik", "astral-magik": "Astral Magik", "gilded-magik": "Gilded Magik", "blood-magik": "Blood Magik", "dark-magik": "Dark Magik" })[card.resource] || "Astral";
             const costParts = [card.cost + " " + resourceLabel];
             const resourceLabels = { magik: "Magik", astralMagik: "Astral Magik", gildedMagik: "Gilded Magik", bloodMagik: "Blood Magik", darkMagik: "Dark Magik" };
             Object.entries(abilityCosts).forEach(([key, amount]) => costParts.push(amount + " " + resourceLabels[key]));
-            cost.textContent = costParts.join(" + ");
-            const symbol = document.createElement("span");
-            symbol.className = "card-symbol";
-            symbol.textContent = card.symbol;
-            symbol.setAttribute("aria-hidden", "true");
-            const title = document.createElement("h3");
-            title.textContent = card.name;
-            const description = document.createElement("p");
-            description.textContent = card.description;
-            const effect = document.createElement("p");
-            effect.className = "card-effect";
-            effect.textContent = serverText(card.effect);
-            const abilitySummary = document.createElement("p");
-            abilitySummary.className = "card-effect";
-            abilitySummary.textContent = (Array.isArray(card.abilities) ? card.abilities : []).map(ability => {
+            const abilitySummary = (Array.isArray(card.abilities) ? card.abilities : []).map(ability => {
                 const effects = (ability.effects || []).map(item => t(item.type) + " " + item.value + " (" + t(item.target) + ")").join(", ");
                 return ability.name + (effects ? ": " + effects : "");
-            }).filter(Boolean).join(" · ");
-            button.append(cost, symbol, title, description, effect);
-            if (abilitySummary.textContent) button.appendChild(abilitySummary);
+            }).filter(Boolean).join(". ");
+            window.CSY_CARD.fill(button, {
+                name: card.name,
+                symbol: card.symbol,
+                resource: card.resource,
+                rarity: card.rarity,
+                tab: card.cost,
+                tabHidden: true,
+                band: costParts.join(" + "),
+                text: [
+                    { text: serverText(card.effect), className: "strong card-effect" },
+                    { text: abilitySummary, className: "strong" },
+                    card.description
+                ]
+            });
             button.addEventListener("click", () => submitAction("play_card", card.instanceId));
             ui.hand.appendChild(button);
         });
@@ -480,11 +471,11 @@
             await refreshLobby();
         } catch (error) {
             setConnection(false);
-            setStatus(t("The multiplayer server is not reachable. Start the Node server and open this page from that server (not GitHub Pages). {error}", { error: serverText(error.message) }), "error");
+            setStatus(t("The game server isn't answering. Check your connection, then reload this page. {error}", { error: serverText(error.message) }), "error");
             ui.matches.innerHTML = "";
             const note = document.createElement("p");
             note.className = "muted";
-            note.textContent = t("Online play requires the Node server to be running.");
+            note.textContent = t("Open matches will show up here once the server is back.");
             ui.matches.appendChild(note);
         }
     }
