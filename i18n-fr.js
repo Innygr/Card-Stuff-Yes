@@ -165,6 +165,13 @@
         "Choose a player name": "Choisis un nom",
         "Save name": "Enregistrer le nom",
         "Display name saved.": "Nom enregistré.",
+        "Your deck": "Ton deck",
+        "Random 60-card deck": "Deck aléatoire de 60 cartes",
+        "{name} ({count} of 60 cards)": "{name} ({count} cartes sur 60)",
+        "{name} (more than 4 of one card)": "{name} (plus de 4 fois la même carte)",
+        "Save a deck of exactly 60 cards in the deck builder to play with it here.":
+            "Enregistre un deck d'exactement 60 cartes dans la création de deck pour l'utiliser ici.",
+        "Sign in to play with one of your own decks.": "Connecte-toi pour jouer avec un de tes decks.",
         "Create a match": "Créer un match",
         "You're playing as": "Tu joues sous le nom de",
         "Refresh": "Actualiser",
@@ -248,6 +255,15 @@
 
         // Server errors
         "Match not found.": "Match introuvable.",
+        "Choose one of your saved decks.": "Choisis un de tes decks enregistrés.",
+        "Sign in to play with a saved deck.": "Connecte-toi pour jouer avec un deck enregistré.",
+        "That deck no longer exists. Choose another one.": "Ce deck n'existe plus. Choisis-en un autre.",
+        "A deck needs exactly 60 cards to play online.": "Il faut un deck d'exactement 60 cartes pour jouer en ligne.",
+        "A deck can have up to 4 copies of a card to play online.": "Pour jouer en ligne, un deck peut contenir au maximum 4 fois la même carte.",
+        "That deck has cards that are no longer available. Update it in the deck builder.":
+            "Ce deck contient des cartes qui ne sont plus disponibles. Modifie-le dans la création de deck.",
+        "You no longer have every card in that deck. Update it in the deck builder.":
+            "Tu n'as plus toutes les cartes de ce deck. Modifie-le dans la création de deck.",
         "You are not a player in this match.": "Tu ne participes pas à ce match.",
         "Choose a name with at least 2 characters.": "Choisis un nom d'au moins 2 caractères.",
         "The match service is at capacity. Please try again later.": "Il y a trop de matchs en ce moment. Réessaie plus tard.",

@@ -9,6 +9,8 @@
         guestLabel: $("guest-label"),
         name: $("player-name"),
         nameForm: $("name-form"),
+        deck: $("online-deck"),
+        deckNote: $("online-deck-note"),
         create: $("create-match-button"),
         refresh: $("refresh-lobby-button"),
         matches: $("matches-list"),
@@ -173,6 +175,56 @@
         ui.guestLabel.textContent = currentPlayer.name;
     }
 
+    /* ---------- Choosing a deck ---------- */
+
+    const DECK_SIZE = 60;
+    const MAX_COPIES = 4;
+    const DECK_KEY = "csyOnlineDeck";
+
+    function withDeck() {
+        return {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(ui.deck.value ? { deckId: ui.deck.value } : {})
+        };
+    }
+
+    function deckOption(deck) {
+        const copies = new Map();
+        deck.cards.forEach(id => copies.set(id, (copies.get(id) || 0) + 1));
+        const option = document.createElement("option");
+        option.value = deck.id;
+        option.textContent = deck.name;
+        if (deck.cards.length !== DECK_SIZE) {
+            option.disabled = true;
+            option.textContent = t("{name} ({count} of 60 cards)", { name: deck.name, count: deck.cards.length });
+        } else if (Math.max(...copies.values()) > MAX_COPIES) {
+            option.disabled = true;
+            option.textContent = t("{name} (more than 4 of one card)", { name: deck.name });
+        }
+        return option;
+    }
+
+    async function loadDecks() {
+        let note = "";
+        try {
+            const options = (await request("/api/account/decks")).decks.map(deckOption);
+            ui.deck.append(...options);
+            const ready = options.filter(option => !option.disabled);
+            if (!ready.length) note = t("Save a deck of exactly 60 cards in the deck builder to play with it here.");
+            const last = window.localStorage.getItem(DECK_KEY);
+            if (ready.some(option => option.value === last)) ui.deck.value = last;
+        } catch {
+            note = t("Sign in to play with one of your own decks.");
+        }
+        ui.deckNote.textContent = note;
+        ui.deckNote.hidden = !note;
+    }
+
+    ui.deck.addEventListener("change", () => {
+        try { window.localStorage.setItem(DECK_KEY, ui.deck.value); } catch { /* Private browsing: just don't remember it. */ }
+    });
+
     async function refreshLobby() {
         ui.matches.innerHTML = "";
         const loading = document.createElement("p");
@@ -218,7 +270,7 @@
     async function createMatch() {
         ui.create.disabled = true;
         try {
-            const data = await request("/api/multiplayer/matches", { method: "POST" });
+            const data = await request("/api/multiplayer/matches", withDeck());
             setStatus(t("Match created. Waiting for a second player."), "success");
             showWaiting(data.match);
         } catch (error) {
@@ -231,7 +283,7 @@
     async function joinMatch(id) {
         setStatus(t("Joining match…"), "");
         try {
-            const data = await request("/api/multiplayer/matches/" + encodeURIComponent(id) + "/join", { method: "POST" });
+            const data = await request("/api/multiplayer/matches/" + encodeURIComponent(id) + "/join", withDeck());
             setStatus(t("Match started. Your turn will be shown below."), "success");
             showBattle(data.match);
         } catch (error) {
@@ -450,6 +502,7 @@
         try {
             await loadMe();
             setConnection(true);
+            await loadDecks();
 
             // Restore a waiting or active match after a page refresh. The
             // server ties this lookup to the existing HttpOnly guest cookie.
