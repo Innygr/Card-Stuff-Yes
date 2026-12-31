@@ -6,6 +6,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const { handleAdminLogs, serveAdminPage } = require("./admin-logs");
 const { handleAdminUpdate } = require("./admin-update-service");
+const { handleReleasePolicy } = require("./release-policy");
 const { handleAccountAuth } = require("./account-auth");
 const { handlePostgresAccountAuth, postgresAccountStorageEnabled } = require("./postgres-account-auth");
 const { handleEmailAccountRoutes } = require("./email-account");
@@ -882,6 +883,7 @@ const server = http.createServer(async (req, res) => {
                 res.end();
                 return;
             }
+            if (await handleReleasePolicy(req, res, url)) return;
             if (url.pathname === "/api/community/join") {
                 if (!communityJoinHandler) {
                     sendJson(res, 404, { error: "Community sign-in is not enabled on this host." });
