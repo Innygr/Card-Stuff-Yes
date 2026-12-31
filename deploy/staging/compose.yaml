@@ -1,0 +1,67 @@
+# The staging copy. It shares nothing with the live one: its own containers,
+# network, database, volumes and port, and no email key. Run it with staging.sh.
+name: csy-staging
+
+services:
+  app:
+    image: card-stuff-yes:staging
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CSY_DOMAIN: ${CSY_STAGING_DOMAIN}
+      CSY_ALLOWED_ORIGINS: https://${CSY_STAGING_DOMAIN}
+      CSY_PUBLIC_BASE_URL: https://${CSY_STAGING_DOMAIN}
+      CSY_ACCOUNT_STORAGE: postgres
+      DATABASE_URL: postgres://csy:${CSY_STAGING_DB_PASSWORD}@db:5432/csy
+      NODE_EXTRA_CA_CERTS: /run/staging-tls/db.crt
+      CSY_STAGING_PASSWORD: ${CSY_STAGING_PASSWORD}
+    ports:
+      - "${CSY_STAGING_BIND}:${CSY_STAGING_PORT}:6565"
+    volumes:
+      - data:/app/private-data
+      - ./tls/db.crt:/run/staging-tls/db.crt:ro
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 100
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:6565/api/health').then(async r => process.exit(r.ok && (await r.json()).ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 5s
+      timeout: 5s
+      start_period: 20s
+      retries: 6
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    # The server only talks to a database over verified TLS, so staging has a
+    # certificate of its own.
+    command: -c ssl=on -c ssl_cert_file=/tls/db.crt -c ssl_key_file=/tls/db.key
+    environment:
+      POSTGRES_USER: csy
+      POSTGRES_DB: csy
+      POSTGRES_PASSWORD: ${CSY_STAGING_DB_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./tls:/tls:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U csy -d csy"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  data:
+  db:
