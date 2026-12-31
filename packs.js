@@ -159,7 +159,7 @@
         } catch (error) {
             opening.close();
             await loadPacks();
-            setStatus(error.message, true);
+            setStatus(error.status ? error.message : "The connection dropped. Open the pack again and you'll get the same cards.", true);
             return;
         }
         current.done = true;
