@@ -46,3 +46,8 @@ test("starter packs name real packs and are recorded once per account", () => {
     assert.match(starterMigration, /account_id text PRIMARY KEY/);
     assert.match(handler, /INSERT INTO csy_private\.starter_pack_grants[\s\S]{0,120}ON CONFLICT \(account_id\) DO NOTHING/);
 });
+
+test("a free pack is timed by the database and claimed in one step", () => {
+    assert.ok(Number.isInteger(config.freePackHours) && config.freePackHours > 0);
+    assert.match(handler, /DO UPDATE SET claimed_at = now\(\) WHERE last\.claimed_at <= now\(\) - make_interval/);
+});

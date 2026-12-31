@@ -7,6 +7,7 @@
     "set-1-pack-a": 6,
     "set-1-pack-b": 6
   },
+  "freePackHours": 8,
   "packs": [
     {
       "id": "set-1-pack-a",
