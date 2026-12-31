@@ -24,7 +24,7 @@
             </div>
 
             <h2 id="auth-heading">Welcome back</h2>
-            <form id="login-form">
+            <form id="login-form" method="post">
                 <label for="login-username">Username</label>
                 <input id="login-username" name="username" autocomplete="username" minlength="3" maxlength="20" required>
                 <label for="login-password">Password</label>
@@ -32,7 +32,7 @@
                 <button class="primary-button" type="submit">Sign in</button>
             </form>
 
-            <form id="register-form" hidden>
+            <form id="register-form" method="post" hidden>
                 <label for="register-username">Choose a username</label>
                 <input id="register-username" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" required>
                 <small>3–20 letters, numbers, or underscores.</small>
