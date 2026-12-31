@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game updates - Card Stuff Yes</title>
+    <link rel="stylesheet" href="./colors.css">
+    <link rel="stylesheet" href="./admin.css">
+    <link rel="stylesheet" href="./admin-updates.css">
+    <script src="./runtime-config.js" defer></script>
+    <script src="./admin-updates.js" defer></script>
+</head>
+<body>
+    <header class="admin-header">
+        <div>
+            <a class="back-link" href="./admin.html">← Back to the admin panel</a>
+            <h1>Game updates</h1>
+            <p>Install the newest Card Stuff Yes package from GitHub on this server.</p>
+        </div>
+    </header>
+
+    <main class="admin-container">
+        <p id="update-status" class="status-message" role="status" aria-live="polite">Checking for updates…</p>
+
+        <section id="update-panel" hidden>
+            <dl class="update-versions">
+                <div><dt>On this server</dt><dd id="installed-version"></dd></div>
+                <div><dt>Newest on GitHub</dt><dd id="latest-version"></dd></div>
+                <div><dt>Last update</dt><dd id="last-update"></dd></div>
+            </dl>
+
+            <button id="update-button" class="admin-button primary-button" type="button">Update now</button>
+
+            <div id="update-confirm" class="update-confirm" hidden>
+                <p>The game goes offline for up to a minute while it restarts. If the new version doesn't start, the old one comes back.</p>
+                <div class="form-actions">
+                    <button id="update-yes" class="admin-button primary-button" type="button">Update and restart</button>
+                    <button id="update-no" class="admin-button" type="button">Not now</button>
+                </div>
+            </div>
+
+            <p id="update-owner-note" hidden>Only the owner can start an update.</p>
+        </section>
+
+        <section class="admin-section">
+            <h2>If a change isn't showing up</h2>
+            <p>Merging a pull request doesn't publish it. <a id="publish-link" href="https://github.com/Innygr/Card-Stuff-Yes/releases/new?target=Server" target="_blank" rel="noopener noreferrer">Publish a release on GitHub</a> from the Server branch with a tag such as <strong id="next-tag">server-v1.0.4</strong>, wait a few minutes for the package to build, then update here.</p>
+            <p>Updates don't change the database. If a release adds files to <strong>migrations</strong>, run those first.</p>
+        </section>
+    </main>
+</body>
+</html>
