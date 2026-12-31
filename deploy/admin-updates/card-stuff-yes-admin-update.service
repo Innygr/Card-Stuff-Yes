@@ -1,0 +1,11 @@
+[Unit]
+Description=Install the newest Card Stuff Yes package
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/card-stuff-yes-admin-update
+User=root
+TimeoutStartSec=15min

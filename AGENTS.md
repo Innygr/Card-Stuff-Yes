@@ -65,8 +65,9 @@ If a task needs both sides, ChatGPT writes down the API request and response fir
 
 | Task | Owner | Status |
 | --- | --- | --- |
-| Pull request 45: fix the admin sign-in page, `set-manager.js` and the desktop test on `main` | Claude | Waiting to be merged |
-| Pull request 46: fix the failing `Server` tests, and the older copy of the admin sign-in page | Claude, for this one pull request | Waiting to be merged |
+| Pull request 45: fix the admin sign-in page, `set-manager.js` and the desktop test on `main` | Claude | Merged |
+| Pull request 46: fix the failing `Server` tests, and the older copy of the admin sign-in page | Claude, for this one pull request | Merged |
+| Game updates page in the admin area: install the newest package from GitHub | Claude, for the page and its `Server` part | Waiting to be merged |
 | Make the website work with the API on a separate address | Claude, using ChatGPT's API notes | Later |
 | Server items in `docs/RELEASE-CHECKLIST.md` on `main` | ChatGPT | Later |
 | Website and desktop items in the same checklist | Claude | Later |

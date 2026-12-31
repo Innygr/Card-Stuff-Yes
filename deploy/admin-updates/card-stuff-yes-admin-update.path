@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch for a Card Stuff Yes update requested on the admin page
+
+[Path]
+PathExists=/opt/Card-Stuff-Yes/private-updates/request/update
+
+[Install]
+WantedBy=multi-user.target

@@ -15,5 +15,6 @@ compose*.yaml
 compose*.yml
 
 private-logs
+private-updates
 *.pem
 *.key

@@ -1,0 +1,7 @@
+# Connects the app to the host updater. Docker Compose reads this file on its
+# own when it sits next to compose.yaml. See ADMIN-UPDATES.md.
+services:
+  card-stuff-yes:
+    volumes:
+      - ./private-updates/request:/app/private-updates/request
+      - ./private-updates/status:/app/private-updates/status:ro

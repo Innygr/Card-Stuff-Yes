@@ -18,6 +18,12 @@ COPY --chown=node:node . .
 RUN mkdir -p /app/private-data \
     && chown -R node:node /app
 
+# Which release this is, for the Game updates page in the admin area.
+ARG CSY_VERSION=""
+ARG CSY_REVISION=""
+ENV CSY_VERSION=$CSY_VERSION \
+    CSY_REVISION=$CSY_REVISION
+
 USER node
 
 EXPOSE 6565

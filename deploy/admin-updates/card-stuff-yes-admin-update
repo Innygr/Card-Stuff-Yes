@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+#
+# Installs the newest Card Stuff Yes package when the owner asks for it on the
+# admin page. Runs on the host as root, started by
+# card-stuff-yes-admin-update.path.
+#
+# The request file is only a doorbell: its contents are never read. The folder
+# holding it can be written by the container, so this script only ever deletes
+# from it, and writes its own status somewhere the container can't.
+#
+set -uo pipefail
+umask 022
+
+APP_DIR="${CSY_APP_DIR:-/opt/Card-Stuff-Yes}"
+SERVICE="card-stuff-yes"
+CONTAINER="card-stuff-yes"
+REQUEST="$APP_DIR/private-updates/request/update"
+STATUS="$APP_DIR/private-updates/status/status.json"
+HEALTH_WAIT="${CSY_HEALTH_WAIT:-150}"
+
+now() { date -u +%Y-%m-%dT%H:%M:%SZ; }
+STARTED="$(now)"
+
+# state: updating, updated, current, failed or rolled-back
+report() {
+  local state="$1" step="${2:-}" finished="null"
+  [ "$state" = updating ] || finished="\"$(now)\""
+  printf '{"state":"%s","step":"%s","startedAt":"%s","finishedAt":%s}\n' \
+    "$state" "$step" "$STARTED" "$finished" > "$STATUS.tmp"
+  chmod 0644 "$STATUS.tmp"
+  mv -f "$STATUS.tmp" "$STATUS"
+  echo "Update: $state ${step:+($step)}"
+}
+
+fail() { report failed "$1"; exit 1; }
+
+wait_until_healthy() {
+  local deadline=$((SECONDS + HEALTH_WAIT))
+  while [ "$SECONDS" -lt "$deadline" ]; do
+    case "$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{end}}' "$CONTAINER" 2>/dev/null)" in
+      healthy) return 0 ;;
+      unhealthy) return 1 ;;
+    esac
+    sleep 2
+  done
+  return 1
+}
+
+exec 9> /run/card-stuff-yes-admin-update.lock
+flock 9
+
+# Answer the doorbell first, so a failure below can't ring it forever.
+rm -rf -- "$REQUEST"
+report updating download
+
+cd "$APP_DIR" || fail download
+image="$(docker inspect -f '{{.Config.Image}}' "$CONTAINER")" || fail download
+old="$(docker inspect -f '{{.Image}}' "$CONTAINER")" || fail download
+
+docker compose pull "$SERVICE" || fail download
+new="$(docker image inspect -f '{{.Id}}' "$image")" || fail download
+if [ "$new" = "$old" ]; then
+  report current
+  exit 0
+fi
+
+# Keep the version that works, in case the new one doesn't.
+docker tag "$old" card-stuff-yes:previous || fail download
+
+report updating restart
+if docker compose up -d --no-deps "$SERVICE" && wait_until_healthy; then
+  report updated
+  exit 0
+fi
+
+echo "The new version did not become healthy. Its last log lines:"
+docker logs --tail 40 "$CONTAINER" 2>&1 || true
+report updating rollback
+if docker tag "$old" "$image" && docker compose up -d --no-deps "$SERVICE" && wait_until_healthy; then
+  report rolled-back
+else
+  report failed rollback
+fi
+exit 1
