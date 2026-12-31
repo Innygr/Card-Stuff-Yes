@@ -2,11 +2,13 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
 const failures = [];
 const htmlFiles = [];
 const cssFiles = [];
+const scriptFiles = [];
 
 function walk(directory) {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -16,6 +18,7 @@ function walk(directory) {
         else if (entry.isFile()) {
             if (entry.name.endsWith(".html")) htmlFiles.push(full);
             if (entry.name.endsWith(".css")) cssFiles.push(full);
+            if (entry.name.endsWith(".js")) scriptFiles.push(full);
         }
     }
 }
@@ -49,6 +52,14 @@ walk(root);
 
 for (const file of htmlFiles) {
     const html = fs.readFileSync(file, "utf8");
+    if (!/^\s*(?:<!--[\s\S]*?-->\s*)*<!doctype html>/i.test(html) || /```\s*$/.test(html)) {
+        failures.push(path.relative(root, file) + ": page must start with <!DOCTYPE html> and contain no Markdown code fences.");
+    }
+    for (const match of html.matchAll(/<form\b([^>]*)>([\s\S]*?)<\/form>/gi)) {
+        if (/type\s*=\s*["']password["']/i.test(match[2]) && !/\bmethod\s*=\s*["']post["']/i.test(match[1])) {
+            failures.push(path.relative(root, file) + ": password form needs method=\"post\" so passwords never reach the URL.");
+        }
+    }
     for (const match of html.matchAll(/<(script|img|source|audio|video|iframe)\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi)) {
         check(match[2], file, match[1].toLowerCase() + " source");
     }
@@ -70,10 +81,24 @@ for (const file of cssFiles) {
     }
 }
 
+for (const file of scriptFiles) {
+    const source = fs.readFileSync(file, "utf8");
+    const name = path.relative(root, file);
+    try {
+        new vm.Script("(function () {" + source + "\n})", { filename: name });
+    } catch (error) {
+        failures.push(name + ": " + error.message);
+    }
+    // A one-line file that starts with // is valid JavaScript but never runs.
+    if (source.trim() && !source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").trim()) {
+        failures.push(name + ": the whole script is commented out.");
+    }
+}
+
 if (failures.length) {
     console.error("Frontend integrity check failed:");
     for (const failure of failures) console.error(" - " + failure);
     process.exitCode = 1;
 } else {
-    console.log("Frontend integrity check passed: " + htmlFiles.length + " HTML files and " + cssFiles.length + " CSS files scanned.");
+    console.log("Frontend integrity check passed: " + htmlFiles.length + " HTML files, " + cssFiles.length + " CSS files and " + scriptFiles.length + " scripts scanned.");
 }
