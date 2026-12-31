@@ -18,6 +18,8 @@ jobs:
         with:
           node-version: 22
       - name: Check frontend JavaScript syntax
-        run: node --check api.js && node --check deckbuild.js && node --check runtime-config.js && node --check account.js && node --check login.js && node --check profile.js && node --check settings.js
+        run: node --check api.js && node --check deckbuild.js && node --check runtime-config.js && node --check account.js && node --check login.js && node --check profile.js && node --check settings.js && node --check i18n-fr.js && node --check i18n.js && node --check homepage.js && node --check multiplayer.js
       - name: Check local frontend assets
         run: node scripts/check-frontend-integrity.js
+      - name: Check French translations
+        run: node scripts/check-translations.js

@@ -31,6 +31,9 @@
 
 (() => {
 
+    // Pages without the French files keep the English text.
+    const t = text => window.CSY_I18N ? window.CSY_I18N.t(text) : text;
+
     // ========================================================
     // HTML ELEMENTS
     // ========================================================
@@ -491,7 +494,7 @@
 
 
             soundButton.textContent =
-                "Mute alert sounds";
+                t("Mute alert sounds");
 
 
             if (currentLevel === 1) {
@@ -513,7 +516,7 @@
 
 
             soundButton.textContent =
-                "Enable alert sounds";
+                t("Enable alert sounds");
 
 
             console.warn(
@@ -582,8 +585,8 @@
 
         title.textContent =
             level === 1
-                ? "LEVEL 1 — GAMEPLAY ERROR"
-                : "LEVEL 2 — CRITICAL SYSTEM FAILURE";
+                ? t("LEVEL 1 — GAMEPLAY ERROR")
+                : t("LEVEL 2 — CRITICAL SYSTEM FAILURE");
 
 
         // Use textContent to avoid treating messages as HTML.
@@ -712,7 +715,7 @@
 
 
                 soundButton.textContent =
-                    "Enable alert sounds";
+                    t("Enable alert sounds");
 
 
                 return;

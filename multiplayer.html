@@ -7,6 +7,9 @@
     <title>Online Battle — Card Stuff Yes</title>
     <link rel="stylesheet" href="./colors.css">
     <link rel="stylesheet" href="./multiplayer.css">
+    <link rel="stylesheet" href="./i18n.css">
+    <script src="./i18n-fr.js" defer></script>
+    <script src="./i18n.js" defer></script>
     <script src="./runtime-config.js" defer></script>
     <script src="./multiplayer.js" defer></script>
 </head>
@@ -18,7 +21,10 @@
             <h1>Online Battle</h1>
             <p class="muted">Turn-based player versus player</p>
         </div>
-        <span id="connection-badge" class="connection-badge">Connecting…</span>
+        <span class="header-tools">
+            <span data-language-switch></span>
+            <span id="connection-badge" class="connection-badge">Connecting…</span>
+        </span>
     </header>
 
     <main class="online-main">

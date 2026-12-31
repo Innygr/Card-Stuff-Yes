@@ -6,6 +6,9 @@
     <meta name="theme-color" content="#080812">
     <meta name="description" content="Card Stuff Yes is a multiplayer card game. Build your deck, discover cards, and get ready to battle.">
     <title>Card Stuff Yes — Multiplayer Card Game</title>
+    <link rel="stylesheet" href="./i18n.css">
+    <script src="./i18n-fr.js" defer></script>
+    <script src="./i18n.js" defer></script>
     <style>
         :root {
             color-scheme: dark;
@@ -41,7 +44,7 @@
             border-bottom: 1px solid var(--line);
         }
         .brand { font-weight: 850; letter-spacing: .09em; text-decoration: none; }
-        nav { display: flex; flex-wrap: wrap; gap: 22px; }
+        nav { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
         nav a, .text-link { color: var(--muted); text-decoration: none; }
         nav a:hover, .text-link:hover { color: white; }
         .hero { padding: clamp(76px, 12vw, 142px) 0 90px; text-align: center; }
@@ -53,7 +56,7 @@
         .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; }
         h1 {
             max-width: 900px; margin: 25px auto 18px;
-            font-size: clamp(48px, 10vw, 94px); line-height: .98; letter-spacing: -.065em;
+            font-size: clamp(48px, 10vw, 94px); line-height: .98; letter-spacing: -.065em; padding-bottom: .12em;
             background: linear-gradient(100deg, #fff 15%, #d8b4fe 58%, #67e8f9);
             -webkit-background-clip: text; background-clip: text; color: transparent;
         }
@@ -102,6 +105,7 @@
             <a href="./how-to-play.html">How to play</a>
             <a href="./news.html">News</a>
             <a href="https://discord.gg/3Vt2vEDJt" target="_blank" rel="noopener noreferrer">Community</a>
+            <span data-language-switch></span>
         </nav>
     </header>
 

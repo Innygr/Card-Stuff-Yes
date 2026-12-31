@@ -9,6 +9,8 @@
 
     "use strict";
 
+    const { t, locale } = window.CSY_I18N;
+
 
     /* ========================================================
        BASIC HELPERS
@@ -288,7 +290,7 @@
             if (statusText) {
 
                 statusText.textContent =
-                    "Server Offline";
+                    t("Server Offline");
 
             }
 
@@ -365,7 +367,7 @@
                 if (statusText) {
 
                     statusText.textContent =
-                        "Server Online";
+                        t("Server Online");
 
                 }
 
@@ -383,7 +385,7 @@
                 if (statusText) {
 
                     statusText.textContent =
-                        "Server Offline";
+                        t("Server Offline");
 
                 }
 
@@ -473,7 +475,7 @@
             if (statusText) {
 
                 statusText.textContent =
-                    "Server Offline";
+                    t("Server Offline");
 
             }
 
@@ -580,7 +582,7 @@
             if (headerUsername) {
 
                 headerUsername.textContent =
-                    "Not signed in";
+                    t("Not signed in");
 
             }
 
@@ -610,7 +612,7 @@
 
 
                 message.textContent =
-                    "Sign in to see your profile and ELO.";
+                    t("Sign in to see your profile and ELO.");
 
 
                 profileContent.appendChild(
@@ -855,7 +857,7 @@
             if (headerUsername) {
 
                 headerUsername.textContent =
-                    "Not signed in";
+                    t("Not signed in");
 
             }
 
@@ -885,7 +887,7 @@
 
 
                 message.textContent =
-                    "Sign in to see your profile and ELO.";
+                    t("Sign in to see your profile and ELO.");
 
 
                 profileContent.appendChild(
@@ -1160,20 +1162,20 @@ async function refreshSecurityLockdownBanner() {
         };
 
         title.textContent =
-            titles[state] ||
-            "SECURITY NOTICE";
+            t(titles[state] ||
+            "SECURITY NOTICE");
 
         message.textContent =
             String(
                 data.message ||
-                "Some features are temporarily restricted while we investigate."
+                t("Some features are temporarily restricted while we investigate.")
             );
 
         updated.textContent =
             data.updatedAt
-                ? `Last updated: ${new Date(
-                    data.updatedAt
-                ).toLocaleString()}`
+                ? t("Last updated: {date}", {
+                    date: new Date(data.updatedAt).toLocaleString(locale)
+                })
                 : "";
 
         banner.dataset.state =
