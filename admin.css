@@ -4,3 +4,6 @@
 .server-logs-toolbar label{font-weight:600}
 .server-logs-toolbar select{max-width:180px}
 .server-logs-output{max-height:520px;overflow:auto;padding:16px;border: var(--outline);border-radius: 14px;background:#101318;color:#e7edf5;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+.player-collection-controls{display:grid;gap:8px}
+.player-pack-controls{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:8px;margin-top:8px;padding-top:14px;border-top:var(--outline)}
+@media (max-width:520px){.player-pack-controls{grid-template-columns:1fr}}

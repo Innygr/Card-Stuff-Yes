@@ -3,6 +3,10 @@
   "name": "Card Set 1 — November 2026 Launch Set",
   "temporary": true,
   "notes": "Two pack variants divide the complete 120-card set into non-overlapping 60-card content pools. Each opening reveals 5 cards selected from its pack pool.",
+  "starterPacks": {
+    "set-1-pack-a": 6,
+    "set-1-pack-b": 6
+  },
   "packs": [
     {
       "id": "set-1-pack-a",

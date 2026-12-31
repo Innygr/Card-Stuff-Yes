@@ -544,6 +544,20 @@
     }
 
 
+    function rankName(rank) {
+
+        const names = {
+            owner: t("Owner"),
+            admin: t("Admin"),
+            mod: t("Moderator")
+        };
+
+
+        return names[rank] || t("Player");
+
+    }
+
+
     /* ========================================================
        CURRENT PLAYER
        ======================================================== */
@@ -568,77 +582,7 @@
             );
 
 
-        /*
-         * GitHub Pages cannot directly provide /api/me.
-         *
-         * Keep the page usable while signed out.
-         */
-
-        const SERVER_API = "";
-
-
-        if (!SERVER_API) {
-
-            if (headerUsername) {
-
-                headerUsername.textContent =
-                    t("Not signed in");
-
-            }
-
-
-            if (headerProfileLink) {
-
-                headerProfileLink.href =
-                    "profile.html";
-
-            }
-
-
-            if (profileContent) {
-
-                profileContent.innerHTML =
-                    "";
-
-
-                const message =
-                    document.createElement(
-                        "div"
-                    );
-
-
-                message.className =
-                    "profile-login-message";
-
-
-                message.textContent =
-                    t("Sign in to see your profile and ELO.");
-
-
-                profileContent.appendChild(
-                    message
-                );
-
-                const signIn =
-                    document.createElement("a");
-
-                signIn.className =
-                    "profile-button";
-
-                signIn.href =
-                    "./login.html";
-
-                signIn.textContent =
-                    t("Sign in");
-
-                profileContent.appendChild(signIn);
-
-            }
-
-
-            return;
-
-        }
+        const SERVER_API = window.CSY_CONFIG && window.CSY_CONFIG.apiBaseUrl || window.location.origin;
 
 
         try {
@@ -646,7 +590,8 @@
             const data =
                 await apiRequest(
                     SERVER_API +
-                    "/api/me"
+                    "/api/auth/me",
+                    { cache: "no-store" }
                 );
 
 
@@ -731,51 +676,55 @@
              * ELO
              */
 
-            const eloRow =
-                document.createElement(
-                    "div"
+            if (Number.isFinite(player.elo)) {
+
+                const eloRow =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                eloRow.className =
+                    "profile-row profile-elo";
+
+
+                const eloLabel =
+                    document.createElement(
+                        "span"
+                    );
+
+
+                eloLabel.textContent =
+                    t("Rating");
+
+
+                const eloValue =
+                    document.createElement(
+                        "strong"
+                    );
+
+
+                eloValue.textContent =
+                    formatELO(
+                        player.elo
+                    );
+
+
+                eloRow.appendChild(
+                    eloLabel
                 );
 
 
-            eloRow.className =
-                "profile-row profile-elo";
-
-
-            const eloLabel =
-                document.createElement(
-                    "span"
+                eloRow.appendChild(
+                    eloValue
                 );
 
 
-            eloLabel.textContent =
-                t("Rating");
-
-
-            const eloValue =
-                document.createElement(
-                    "strong"
+                card.appendChild(
+                    eloRow
                 );
 
-
-            eloValue.textContent =
-                formatELO(
-                    player.elo
-                );
-
-
-            eloRow.appendChild(
-                eloLabel
-            );
-
-
-            eloRow.appendChild(
-                eloValue
-            );
-
-
-            card.appendChild(
-                eloRow
-            );
+            }
 
 
             /*
@@ -809,8 +758,9 @@
 
 
             rankValue.textContent =
-                player.rank ||
-                "Player";
+                rankName(
+                    player.rank
+                );
 
 
             rankRow.appendChild(
@@ -901,7 +851,7 @@
 
 
                 message.textContent =
-                    t("Sign in to see your profile and ELO.");
+                    t("Sign in to see your profile.");
 
 
                 profileContent.appendChild(
