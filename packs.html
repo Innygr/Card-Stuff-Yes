@@ -17,12 +17,18 @@
   <main class="packs-main">
     <div id="status" class="status" role="status" aria-live="polite">Loading your packs…</div>
     <section id="pack-list" class="pack-grid" aria-label="Your unopened packs"></section>
-    <section id="reveal" class="reveal hidden" aria-live="polite">
-      <div class="reveal-heading"><h2 id="reveal-title">Your cards</h2><p id="reveal-subtitle"></p></div>
-      <div id="card-results" class="card-grid"></div>
-      <button id="close-reveal" class="primary-button" type="button">Back to packs</button>
-    </section>
   </main>
+  <dialog id="opening" class="opening" aria-labelledby="opening-title">
+    <h2 id="opening-title"></h2>
+    <p id="opening-news" class="opening-news" role="status" aria-live="polite"></p>
+    <div id="opening-packet" class="opening-packet"></div>
+    <ol id="opening-cards" class="opening-cards"></ol>
+    <div class="opening-actions">
+      <button id="turn-all" type="button" hidden>Turn them all over</button>
+      <button id="open-another" class="primary-button" type="button" hidden></button>
+      <button id="opening-done" type="button" hidden>Done</button>
+    </div>
+  </dialog>
   <script src="./runtime-config.js"></script>
   <script src="./api.js"></script>
   <script src="./card-frame.js"></script>
