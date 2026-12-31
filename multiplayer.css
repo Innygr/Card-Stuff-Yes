@@ -18,8 +18,9 @@
 /* Lobby */
 .lobby { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 48px; }
 .lobby-side { display: grid; align-content: start; gap: 24px; }
-.name-form, .join-code-form { display: grid; gap: 7px; }
-.name-form label, .join-code-form label { font-weight: 600; }
+.name-form, .join-code-form, .deck-choice { display: grid; gap: 7px; }
+.name-form label, .join-code-form label, .deck-choice label { font-weight: 600; }
+.deck-choice select { width: 100%; min-width: 0; }
 .inline-form { display: flex; gap: 10px; }
 .inline-form .button { flex: none; }
 #create-match-button { justify-self: start; min-height: 54px; padding-inline: 26px; font-size: 19px; }
