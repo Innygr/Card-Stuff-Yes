@@ -8,7 +8,9 @@ const { handleAdminLogs, serveAdminPage } = require("./admin-logs");
 const { handleAdminUpdate } = require("./admin-update-service");
 const { handleReleasePolicy } = require("./release-policy");
 const { handleAccountAuth } = require("./account-auth");
-const { handlePostgresAccountAuth, postgresAccountStorageEnabled } = require("./postgres-account-auth");
+const {
+    handlePostgresAccountAuth, postgresAccountStorageEnabled, accountForSession, savedDeckCards, ownedDeckCardShortages
+} = require("./postgres-account-auth");
 const { handleEmailAccountRoutes } = require("./email-account");
 const { getPool } = require("./db");
 const { PostgresCommunityPlayerIdentityStore } = require("./community-player-identity-store");
@@ -412,14 +414,38 @@ function shuffle(items) {
     return items;
 }
 
-function newDeck() {
-    const deck = [];
-    for (const card of CARDS) for (let i = 0; i < 4; i += 1) deck.push({ instanceId: crypto.randomUUID(), cardId: card.id });
-    return shuffle(deck);
+const DECK_SIZE = 60;
+const MAX_COPIES = 4;
+
+// The player's saved deck, or DECK_SIZE random cards from the catalogue.
+function newDeck(savedCards) {
+    const cardIds = savedCards || shuffle(CARDS.flatMap(card => Array(MAX_COPIES).fill(card.id))).slice(0, DECK_SIZE);
+    return shuffle(cardIds.map(cardId => ({ instanceId: crypto.randomUUID(), cardId })));
 }
 
-function newCombatant(player) {
-    return { playerId: player.id, name: player.name, health: MAX_HEALTH, shield: 0, energy: 0, maxEnergy: 0, magik: 0, gildedMagik: 0, bloodMagik: 0, darkMagik: 0, turnCount: 0, deck: newDeck(), hand: [], discard: [] };
+// Which deck a player asked to bring: { cards } (null for a random one) or { status, error }.
+async function chosenDeck(req) {
+    let body;
+    try { body = await readJson(req); } catch (error) { return { status: 400, error: error.message }; }
+    const deckId = body && body.deckId;
+    if (deckId === undefined || deckId === null) return { cards: null };
+    if (typeof deckId !== "string" || !/^deck_[a-f0-9]{32}$/.test(deckId)) return { status: 400, error: "Choose one of your saved decks." };
+    const account = postgresAccountStorageEnabled() ? await accountForSession(req) : null;
+    if (!account) return { status: 401, error: "Sign in to play with a saved deck." };
+    const cards = await savedDeckCards(account.account.id, deckId);
+    if (!cards) return { status: 404, error: "That deck no longer exists. Choose another one." };
+    const copies = new Map();
+    for (const id of cards) copies.set(id, (copies.get(id) || 0) + 1);
+    if (cards.length !== DECK_SIZE) return { status: 409, error: "A deck needs exactly 60 cards to play online." };
+    if ([...copies.values()].some(count => count > MAX_COPIES)) return { status: 409, error: "A deck can have up to 4 copies of a card to play online." };
+    if ([...copies.keys()].some(id => !CARD_BY_ID.has(id))) return { status: 409, error: "That deck has cards that are no longer available. Update it in the deck builder." };
+    const missing = await ownedDeckCardShortages(getPool(), account.account.id, cards);
+    if (missing.length) return { status: 409, error: "You no longer have every card in that deck. Update it in the deck builder." };
+    return { cards };
+}
+
+function newCombatant(player, savedCards) {
+    return { playerId: player.id, name: player.name, health: MAX_HEALTH, shield: 0, energy: 0, maxEnergy: 0, magik: 0, gildedMagik: 0, bloodMagik: 0, darkMagik: 0, turnCount: 0, deck: newDeck(savedCards), hand: [], discard: [] };
 }
 
 function draw(combatant, count) {
@@ -657,6 +683,8 @@ async function handleApi(req, res, url, player) {
         sendJson(res, 200, { matches: open }); return;
     }
     if (url.pathname === "/api/multiplayer/matches" && req.method === "POST") {
+        const chosen = await chosenDeck(req);
+        if (chosen.error) { sendJson(res, chosen.status, { error: chosen.error }); return; }
         const expiredPruned = pruneExpiredMatches();
         const finishedPruned = pruneFinishedMatchesToCapacity();
         if (expiredPruned || finishedPruned) saveState();
@@ -666,7 +694,7 @@ async function handleApi(req, res, url, player) {
         if ([...matches.values()].some(match => match.status !== "finished" && match.players.some(item => item && item.playerId === player.id))) {
             sendJson(res, 409, { error: "Finish or leave your current match before creating another." }); return;
         }
-        const match = { id: crypto.randomBytes(6).toString("hex").toUpperCase(), status: "waiting", players: [newCombatant(player), null], activePlayerId: null, turn: 1, result: null, log: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+        const match = { id: crypto.randomBytes(6).toString("hex").toUpperCase(), status: "waiting", players: [newCombatant(player, chosen.cards), null], activePlayerId: null, turn: 1, result: null, log: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
         matches.set(match.id, match);
         log(match, player.name + " created a match. Waiting for another player.");
         saveState();
@@ -678,6 +706,9 @@ async function handleApi(req, res, url, player) {
         sendJson(res, 200, { match: view(found.match, player.id) }); return;
     }
     if (p[0] === "api" && p[1] === "multiplayer" && p[2] === "matches" && p[3] && p[4] === "join" && req.method === "POST") {
+        // Read this before looking at the match, so nothing can change in between.
+        const chosen = await chosenDeck(req);
+        if (chosen.error) { sendJson(res, chosen.status, { error: chosen.error }); return; }
         const match = matches.get(p[3].toUpperCase());
         if (!match) { sendJson(res, 404, { error: "Match not found." }); return; }
         if (match.status !== "waiting") { sendJson(res, 409, { error: "That match has already started." }); return; }
@@ -685,7 +716,7 @@ async function handleApi(req, res, url, player) {
         if ([...matches.values()].some(other => other.status !== "finished" && other.players.some(item => item && item.playerId === player.id))) {
             sendJson(res, 409, { error: "You are already in another match. Leave it before joining this one." }); return;
         }
-        match.players[1] = newCombatant(player);
+        match.players[1] = newCombatant(player, chosen.cards);
         match.players.forEach(item => draw(item, 5));
         match.status = "active";
         startTurn(match, match.players[0], false);

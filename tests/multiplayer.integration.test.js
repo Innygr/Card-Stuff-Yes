@@ -921,3 +921,29 @@ test("players never receive each other's IDs", async () => {
     assert.ok(!seen.host.join().includes(guestId));
     assert.ok(!seen.guest.join().includes(hostId));
 });
+
+test("a random online deck has 60 cards and at most 4 copies of each", async () => {
+    const host = new ApiClient();
+    const guest = new ApiClient();
+    const created = await host.request("/api/multiplayer/matches", { method: "POST" });
+    assert.equal(created.status, 201);
+    assert.equal(created.data.match.you.deckCount, 60);
+    const joined = await guest.request("/api/multiplayer/matches/" + created.data.match.id + "/join", { method: "POST", body: {} });
+    assert.equal(joined.data.match.you.deckCount + joined.data.match.you.handCount, 60);
+
+    const saved = JSON.parse(fs.readFileSync(stateFile, "utf8")).matches.find(match => match.id === created.data.match.id);
+    for (const player of saved.players) {
+        const copies = {};
+        for (const card of [...player.deck, ...player.hand]) copies[card.cardId] = (copies[card.cardId] || 0) + 1;
+        assert.ok(Math.max(...Object.values(copies)) <= 4);
+    }
+});
+
+test("a guest can't bring a saved deck, and a bad deck starts nothing", async () => {
+    const player = new ApiClient();
+    const saved = await player.request("/api/multiplayer/matches", { method: "POST", body: { deckId: "deck_" + "a".repeat(32) } });
+    assert.equal(saved.status, 401);
+    const bad = await player.request("/api/multiplayer/matches", { method: "POST", body: { deckId: "x" } });
+    assert.equal(bad.status, 400);
+    assert.equal((await player.request("/api/multiplayer/current")).data.match, null);
+});
