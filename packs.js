@@ -11,7 +11,7 @@ function element(tag,className,text){const node=document.createElement(tag);if(c
 function renderPacks(packs){
  listEl.replaceChildren();
  if(!packs.length){status("You don't have any unopened packs yet.");return;}
- status("You have "+packs.reduce((sum,p)=>sum+p.quantity,0)+" unopened pack(s).");
+ status(packs.reduce((sum,p)=>sum+p.quantity,0)===1?"You have 1 unopened pack.":"You have "+packs.reduce((sum,p)=>sum+p.quantity,0)+" unopened packs.");
  for(const pack of packs){
   const card=element("article","pack-card");
   card.append(element("div","pack-icon","✦"));
@@ -29,11 +29,12 @@ function renderResults(pack,cards){
  document.getElementById("reveal-subtitle").textContent="These cards have been added to your collection.";
  resultsEl.replaceChildren();
  for(const card of cards){
-  const tile=element("article","revealed-card");
-  tile.append(element("div","symbol",card.symbol||"✦"));
-  tile.append(element("h3","",card.name));
-  tile.append(element("p","",card.description||""));
-  tile.append(element("span","tag",(card.rarity||"Common")+" · "+(card.resource||"Astral Magik")));
+  const rarity=String(card.rarity||"common");
+  const tile=CSY_CARD.fill(element("article","revealed-card"),{
+   name:card.name,symbol:card.symbol,resource:card.resource,rarity,
+   band:rarity.charAt(0).toUpperCase()+rarity.slice(1)+", "+CSY_CARD.resourceName(card.resource),
+   text:[card.description]
+  });
   resultsEl.append(tile);
  }
  revealEl.classList.remove("hidden");

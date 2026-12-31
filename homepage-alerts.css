@@ -21,11 +21,11 @@
     color: var(--color-text);
 
     border: 2px solid var(--color-border-light);
-    border-radius: 10px;
+    border-radius: 14px;
 
     box-shadow: var(--profile-shadow, 0 8px 30px rgba(0, 0, 0, 0.35));
 
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: var(--font-body);
 }
 
 .csy-alert.level-1 {
@@ -45,8 +45,7 @@
 
 #csy-alert-title {
     font-size: 16px;
-    letter-spacing: 1px;
-}
+    }
 
 .csy-alert.level-1 #csy-alert-title {
     color: var(--color-warning-text);
@@ -68,8 +67,8 @@
     background: transparent;
     color: var(--color-text);
 
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
+    border: var(--outline);
+    border-radius: var(--radius);
 
     font-size: 22px;
     cursor: pointer;
@@ -87,8 +86,8 @@
     background: var(--color-button);
     color: var(--color-button-text);
 
-    border: 1px solid var(--color-border-light);
-    border-radius: 6px;
+    border: var(--outline);
+    border-radius: var(--radius);
 
     font: inherit;
     cursor: pointer;
@@ -110,3 +109,8 @@
         transition: none;
     }
 }
+
+/* The two levels fill the whole notice, so they can't be missed. */
+.csy-alert.level-1 { background: var(--color-warning-background); color: var(--color-warning-text); }
+.csy-alert.level-2 { background: var(--color-error); color: var(--color-ink); }
+.csy-alert.level-1 #csy-alert-title, .csy-alert.level-2 #csy-alert-title, .csy-alert-dismiss { color: inherit; }

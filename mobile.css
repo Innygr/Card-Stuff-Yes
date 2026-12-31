@@ -92,13 +92,10 @@ img {
  * should be large enough to comfortably tap.
  */
 
-button,
 input,
 select,
 textarea {
-
     font: inherit;
-
 }
 
 

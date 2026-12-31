@@ -1,0 +1,33 @@
+/* Pages you read: How to Play and News. */
+.page { width: min(100% - 32px, 760px); margin: 0 auto; padding: 22px 0 72px; }
+.page header { margin: 26px 0 8px; }
+.page h1 { font-size: clamp(42px, 8vw, 64px); }
+.page .subtitle { margin: 8px 0 0; color: var(--color-text-secondary); font-size: 19px; }
+.page > section { margin-top: 44px; font-size: 18px; }
+.page h2 { margin-bottom: 10px; font-size: 28px; }
+.page p { margin: 0 0 12px; }
+.page ol { margin: 0; padding-left: 26px; }
+.page li { margin-bottom: 5px; }
+.page li::marker { color: var(--color-link); font-family: var(--font-display); font-weight: 700; }
+
+/* The five Magik, each with its own color. */
+.resource { --magik: var(--color-astral-magik); display: grid; grid-template-columns: 16px 8.5em 1fr; align-items: baseline; gap: 0 12px; padding: 9px 0; }
+.resource::before { content: ""; width: 16px; height: 16px; border: var(--outline); border-radius: 50%; background: var(--magik); transform: translateY(2px); }
+.resource[data-resource="magik"] { --magik: var(--color-magik); }
+.resource[data-resource="gilded-magik"] { --magik: var(--color-gilded-magik); }
+.resource[data-resource="blood-magik"] { --magik: var(--color-blood-magik); }
+.resource[data-resource="dark-magik"] { --magik: var(--color-dark-magik); }
+.resource span { color: var(--color-text-secondary); }
+@media (max-width: 520px) {
+    .resource { grid-template-columns: 16px 1fr; }
+    .resource span { grid-column: 2; }
+}
+
+/* News */
+.page > .news-list { display: grid; gap: 44px; }
+.news-date { color: var(--color-text-secondary); font-size: 16px; }
+.page .news-date { margin: 0 0 4px; }
+.news-summary { font-weight: 600; }
+.news-content { white-space: pre-wrap; overflow-wrap: anywhere; }
+.news-featured { padding: 24px; border: var(--outline); border-radius: 16px; background: var(--color-background-secondary); }
+.empty-news { color: var(--color-text-secondary); }

@@ -52,19 +52,14 @@
         button.setAttribute("aria-label", card.name + " — " + actionLabel);
         button.disabled = disabled;
 
-        const fallback = document.createElement("span");
-        fallback.className = "card-image-fallback";
-        fallback.textContent = card.symbol || card.name;
-        const info = document.createElement("span");
-        info.className = "card-info";
-        const name = document.createElement("span");
-        name.className = "card-name";
-        name.textContent = card.name;
-        const id = document.createElement("span");
-        id.className = "card-id";
-        id.textContent = card.id + " · " + card.type + " · Cost " + card.cost;
-        info.append(name, id);
-        button.append(fallback, info);
+        window.CSY_CARD.fill(button, {
+            name: card.name,
+            symbol: card.symbol,
+            resource: card.resource,
+            rarity: card.rarity,
+            tab: card.cost,
+            text: [card.effect]
+        });
         button.addEventListener("click", onAction);
 
         const action = document.createElement("button");
@@ -84,7 +79,7 @@
         for (const card of catalog.filter(item => Number(item.quantity) > 0)) {
             const copiesInDeck = cards.filter(cardId => cardId === card.id).length;
             const unavailable = copiesInDeck >= Number(card.quantity);
-            grid.appendChild(createCardTile(card, unavailable ? "MAX OWNED COPIES" : "ADD TO DECK", () => {
+            grid.appendChild(createCardTile(card, unavailable ? "All copies added" : "Add to deck", () => {
                 if (busy) return;
                 if (cards.length >= MAX_CARDS) {
                     status("A saved deck can contain up to " + MAX_CARDS + " cards.", true);
@@ -124,7 +119,7 @@
         cards.forEach((cardId, index) => {
             const card = catalog.find(item => item.id === cardId);
             if (!card) return;
-            grid.appendChild(createCardTile(card, "REMOVE", () => {
+            grid.appendChild(createCardTile(card, "Remove", () => {
                 if (busy) return;
                 cards.splice(index, 1);
                 renderDeck();

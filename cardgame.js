@@ -541,14 +541,9 @@
         elements.opponentHandCount.textContent = String(state.opponent.hand.length);
         elements.resourcePools.replaceChildren();
         RESOURCE_META.forEach(function (resource) {
-            const row = document.createElement("div");
-            row.className = "resource-pool";
-            const label = document.createElement("span");
-            label.textContent = resource.label;
-            const value = document.createElement("strong");
-            value.textContent = state.player.resources[resource.key] + " / " + MAX_ENERGY;
-            row.append(label, value);
-            elements.resourcePools.appendChild(row);
+            elements.resourcePools.appendChild(
+                window.CSY_CARD.pool(resource.label, state.player.resources[resource.key], MAX_ENERGY)
+            );
         });
 
         elements.drawButton.disabled =
@@ -589,53 +584,32 @@
                 state.activeSide !== "player" ||
                 !canAffordCard(state.player, definition);
 
-            const cost = document.createElement("span");
-            cost.className = "game-card-cost";
             const resourceLabel = RESOURCE_META.find(function (item) { return item.key === cardResourceKey(definition); }).label;
             const extraCosts = abilityCosts(definition);
             const costParts = [definition.cost + " " + resourceLabel].concat(Object.entries(extraCosts).map(function ([key, amount]) {
                 return amount + " " + RESOURCE_META.find(function (item) { return item.key === ABILITY_RESOURCE_MAP[key]; }).label;
             }));
-            cost.textContent = costParts.join(" + ");
-            cost.setAttribute("aria-label", definition.cost + " " + resourceLabel);
-            cost.setAttribute("aria-label", "Cost " + definition.cost);
-
-            const symbol = document.createElement("span");
-            symbol.className = "game-card-symbol";
-            symbol.setAttribute("aria-hidden", "true");
-            symbol.textContent = definition.symbol;
-
-            const name = document.createElement("h3");
-            name.className = "game-card-name";
-            name.textContent = definition.name;
-
-            const type = document.createElement("p");
-            type.className = "game-card-type";
-            type.textContent = definition.type;
-
-            const description = document.createElement("p");
-            description.className = "game-card-description";
-            description.textContent = definition.description;
-
-            const effect = document.createElement("p");
-            effect.className = "game-card-effect";
-            effect.textContent = definition.effect;
-            const abilitySummary = document.createElement("p");
-            abilitySummary.className = "game-card-effect";
-            abilitySummary.textContent = (Array.isArray(definition.abilities) ? definition.abilities : []).map(function (ability) {
+            const abilitySummary = (Array.isArray(definition.abilities) ? definition.abilities : []).map(function (ability) {
                 const effects = (ability.effects || []).map(function (item) {
                     return item.type + " " + item.value + " (" + item.target + ")";
                 }).join(", ");
                 return ability.name + (effects ? ": " + effects : "");
-            }).filter(Boolean).join(" · ");
+            }).filter(Boolean).join(". ");
 
-            button.appendChild(cost);
-            button.appendChild(symbol);
-            button.appendChild(name);
-            button.appendChild(type);
-            button.appendChild(description);
-            button.appendChild(effect);
-            if (abilitySummary.textContent) button.appendChild(abilitySummary);
+            window.CSY_CARD.fill(button, {
+                name: definition.name,
+                symbol: definition.symbol,
+                resource: definition.resource,
+                rarity: definition.rarity,
+                tab: definition.cost,
+                tabHidden: true,
+                band: costParts.join(" + "),
+                text: [
+                    { text: definition.effect, className: "strong" },
+                    { text: abilitySummary, className: "strong" },
+                    definition.description
+                ]
+            });
 
             button.addEventListener("click", function () {
                 try {
@@ -656,7 +630,8 @@
         });
 
         elements.handHint.textContent =
-            state.player.hand.length + " card(s) in hand. Each card spends its own Magik type.";
+            (state.player.hand.length === 1 ? "1 card in hand." : state.player.hand.length + " cards in hand.") +
+            " Each card spends its own type of Magik.";
     }
 
     function renderLog() {
@@ -773,8 +748,8 @@
             select.disabled = savedDecks.length === 0;
             start.disabled = savedDecks.length === 0;
             pickerStatus.textContent = savedDecks.length
-                ? savedDecks.length + " saved deck(s) available. Select one to battle."
-                : "You need to build and save a deck before starting. Use the deck builder below.";
+                ? "Pick one and start the match."
+                : "You need a saved deck to play. Build one in the deck builder first.";
             if (savedDecks.length) select.value = savedDecks[0].id;
         } catch (error) {
             select.disabled = true;

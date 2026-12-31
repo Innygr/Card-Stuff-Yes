@@ -9,15 +9,10 @@ function render(){
  cardsEl.replaceChildren();
  for(const card of shown){
   const tile=document.createElement("article");tile.className="card"+(card.quantity?"":" not-owned");
-  const symbol=document.createElement("div");symbol.className="symbol";symbol.textContent=card.symbol||"✦";
-  const name=document.createElement("h2");name.textContent=card.name;
-  const description=document.createElement("p");description.textContent=card.description||"";
-  const meta=document.createElement("div");meta.className="meta";
-  const affinity=document.createElement("span");affinity.textContent=card.resource||"Astral Magik";
-  const qty=document.createElement("span");qty.className="quantity";qty.textContent="×"+card.quantity;
-  meta.append(affinity,qty);tile.append(symbol,name,description,meta);cardsEl.append(tile);
+  CSY_CARD.fill(tile,{name:card.name,symbol:card.symbol,resource:card.resource,rarity:card.rarity,tab:"×"+card.quantity,text:[card.description]});
+  cardsEl.append(tile);
  }
- statusEl.textContent=shown.length+" card(s) shown.";
+ statusEl.textContent=shown.length?"Showing "+shown.length+(shown.length===1?" card.":" cards."):"No cards match. Try another search or filter.";
 }
 async function load(){
  try{const data=await CSY_API.get("/api/account/collection");catalogue=data.cards||[];document.getElementById("owned-count").textContent=(data.ownedCount||0)+" owned";document.getElementById("total-count").textContent="of "+(data.count||catalogue.length)+" cards";render();}

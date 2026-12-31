@@ -1,0 +1,56 @@
+/* The landing page (index.html). */
+.landing-scene { --grass-height: 118px; border-bottom: var(--outline); }
+.landing-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px 24px;
+    width: min(100% - 40px, 1160px);
+    margin: 0 auto;
+    padding: 20px 0;
+}
+.landing-nav a { color: var(--color-ink); font-weight: 600; text-decoration: none; }
+.landing-nav a:hover { text-decoration: underline; }
+.landing-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: end;
+    gap: 40px;
+    width: min(100% - 40px, 1160px);
+    margin: 0 auto;
+    padding: 24px 0 34px;
+}
+.landing-words { align-self: start; padding: 28px 0 140px; }
+.landing-words h1 { font-size: clamp(56px, 8.6vw, 108px); line-height: .92; }
+.landing-words p { max-width: 33ch; margin: 22px 0 26px; font-size: 21px; line-height: 1.4; }
+.landing-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.landing-actions .button { min-height: 52px; padding-inline: 24px; font-size: 18px; }
+.landing-scene .button:focus-visible, .landing-scene a:focus-visible { outline-color: var(--color-ink); }
+
+/* The real cards, held like a hand and standing in the grass. */
+.landing-cards { display: flex; justify-content: center; align-items: flex-end; }
+.landing-cards img { flex: 0 1 280px; min-width: 0; width: 50%; height: auto; }
+.landing-cards img:nth-child(1) { transform: rotate(-8deg) translateY(8px); margin-right: -7%; }
+.landing-cards img:nth-child(2) { transform: rotate(6deg); }
+
+.landing-section { width: min(100% - 40px, 1160px); margin: 0 auto; padding: 64px 0 72px; }
+.landing-section h2 { font-size: 34px; }
+.landing-section > p { margin: 10px 0 26px; color: var(--color-text-secondary); font-size: 18px; }
+.magik-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.magik-list .card-frame-art { border-top: 0; }
+.magik-list .card-frame-art::before, .magik-list .card-frame-art::after { content: none; }
+.magik-list .card-frame-band { font-family: var(--font-display); font-size: 17px; }
+.magik-list .card-frame-text { font-size: 15px; text-align: center; }
+
+.landing-footer { border-top: var(--outline); background: var(--color-background-secondary); padding: 28px max(20px, calc((100% - 1160px) / 2)); color: var(--color-text-secondary); }
+.landing-footer p { margin: 0 0 8px; }
+.landing-footer a { margin-left: 18px; }
+
+@media (max-width: 820px) {
+    .landing-nav { justify-content: flex-start; }
+    .landing-hero { grid-template-columns: 1fr; gap: 26px; padding-top: 8px; }
+    .landing-words { padding: 12px 0 0; }
+    .landing-cards img { flex-basis: 210px; }
+    .magik-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

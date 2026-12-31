@@ -619,6 +619,20 @@
                     message
                 );
 
+                const signIn =
+                    document.createElement("a");
+
+                signIn.className =
+                    "profile-button";
+
+                signIn.href =
+                    "./login.html";
+
+                signIn.textContent =
+                    t("Sign in");
+
+                profileContent.appendChild(signIn);
+
             }
 
 
@@ -734,7 +748,7 @@
 
 
             eloLabel.textContent =
-                "Rating:";
+                t("Rating");
 
 
             const eloValue =
@@ -785,7 +799,7 @@
 
 
             rankLabel.textContent =
-                "Rank:";
+                t("Rank");
 
 
             const rankValue =
@@ -833,7 +847,7 @@
 
 
             profileButton.textContent =
-                "VIEW PROFILE";
+                t("View profile");
 
 
             card.appendChild(
@@ -893,6 +907,20 @@
                 profileContent.appendChild(
                     message
                 );
+
+                const signIn =
+                    document.createElement("a");
+
+                signIn.className =
+                    "profile-button";
+
+                signIn.href =
+                    "./login.html";
+
+                signIn.textContent =
+                    t("Sign in");
+
+                profileContent.appendChild(signIn);
 
             }
 

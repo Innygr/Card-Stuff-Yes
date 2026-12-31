@@ -29,30 +29,26 @@
         "How to Play — Card Stuff Yes": "Comment jouer — Card Stuff Yes",
 
         // Landing page
-        "Card Stuff Yes home": "Accueil de Card Stuff Yes",
-        "CARD STUFF YES": "CARD STUFF YES",
         "Main navigation": "Navigation principale",
         "How to play": "Comment jouer",
         "News": "Nouvelles",
         "Community": "Communauté",
-        "A multiplayer card game in development": "Un jeu de cartes multijoueur en développement",
-        "Build your deck.": "Construis ton deck.",
-        "Play your way.": "Joue à ta façon.",
-        "Discover cards, put together your strategy, and get ready to take on other players in Card Stuff Yes.":
-            "Découvre des cartes, prépare ta stratégie et affronte d'autres personnes dans Card Stuff Yes.",
-        "Enter Card Stuff Yes": "Entrer dans Card Stuff Yes",
-        "Learn how to play": "Apprendre à jouer",
-        "Game highlights": "Points forts du jeu",
-        "Build your deck": "Construis ton deck",
-        "Explore the card collection and prepare a deck that fits the way you want to play.":
-            "Explore la collection de cartes et prépare un deck qui correspond à ta façon de jouer.",
-        "Battle other players": "Affronte d'autres personnes",
-        "Card Stuff Yes is being built around multiplayer card battles and player-versus-player matches.":
-            "Card Stuff Yes est conçu autour de combats de cartes multijoueurs et de matchs en un contre un.",
-        "Follow development": "Suis le développement",
-        "Check the latest public announcements and join the community as the game grows.":
-            "Consulte les dernières annonces et rejoins la communauté pendant que le jeu grandit.",
-        "© 2026 Card Stuff Yes": "© 2026 Card Stuff Yes",
+        "A turn-based card game for two. Build a deck, spend five kinds of Magik, and take your opponent's health to zero.":
+            "Un jeu de cartes à deux, au tour par tour. Construis un deck, dépense cinq sortes de Magik et fais tomber la vie de ton adversaire à zéro.",
+        "Play online": "Jouer en ligne",
+        "Open the game menu": "Ouvrir le menu du jeu",
+        "Five kinds of Magik": "Cinq sortes de Magik",
+        "Every card costs Magik, and each kind adds something extra when you spend it.":
+            "Chaque carte coûte du Magik, et chaque sorte ajoute un petit effet quand tu la dépenses.",
+        "Card Stuff Yes is still being made. Follow along in the news, or come say hi in the community.":
+            "Card Stuff Yes est encore en création. Suis les nouvelles ou viens dire bonjour à la communauté.",
+
+        // What each Magik does (landing page and Online Battle)
+        "Draw 1 bonus card.": "Pioche 1 carte bonus.",
+        "Attacks deal 1 more damage.": "Les attaques infligent 1 dégât de plus.",
+        "Gain shield equal to the card's cost.": "Gagne un bouclier égal au coût de la carte.",
+        "Pay 1 health.": "Paie 1 point de vie.",
+        "Deal 1 damage that ignores shield.": "Inflige 1 dégât qui ignore le bouclier.",
         "Source code": "Code source",
 
         // Homepage
@@ -75,22 +71,33 @@
         "Not signed in": "Hors connexion",
         "Profile": "Profil",
         "Settings": "Paramètres",
-        "Multiplayer Card Game": "Jeu de cartes multijoueur",
-        "PLAY": "JOUER",
-        "ONLINE PVP": "JCJ EN LIGNE",
-        "DECK BUILDER": "CRÉATION DE DECK",
-        "NEWS": "NOUVELLES",
-        "HOW TO PLAY": "COMMENT JOUER",
-        "SETTINGS": "PARAMÈTRES",
-        "SERVER": "SERVEUR",
+        "Up for a game?": "On joue?",
+        "Find someone online, or practise against the computer with your own deck.":
+            "Trouve quelqu'un en ligne ou entraîne-toi contre l'ordinateur avec ton deck.",
+        "Practise solo": "M'entraîner en solo",
+        "Game menu": "Menu du jeu",
+        "Deck builder": "Création de deck",
+        "Choose the cards you play with.": "Choisis les cartes avec lesquelles tu joues.",
+        "Open packs": "Ouvrir des paquets",
+        "See which cards you get.": "Vois quelles cartes tu obtiens.",
+        "My collection": "Ma collection",
+        "Look through your cards.": "Parcours tes cartes.",
+        "Learn the rules.": "Apprends les règles.",
+        "Read what changed.": "Lis ce qui a changé.",
+        "Set sound, motion and display.": "Règle le son, les animations et l'affichage.",
+        "Who's around": "Qui est là",
+        "Online": "En ligne",
+        "Waiting for a match": "En attente d'un match",
+        "In a battle": "En combat",
+        "Your profile": "Ton profil",
         "Checking server...": "Vérification du serveur...",
         "Server Online": "Serveur en ligne",
         "Server Offline": "Serveur hors ligne",
-        "Players Online:": "En ligne :",
-        "Players in Queue:": "En file d'attente :",
-        "Players in Battle:": "En combat :",
-        "YOUR PROFILE": "TON PROFIL",
         "Checking your account...": "Vérification de ton compte...",
+        "Sign in": "Me connecter",
+        "View profile": "Voir mon profil",
+        "Rank": "Rang",
+        "Rating": "Classement",
         "Sign in to see your profile and ELO.": "Connecte-toi pour voir ton profil et ton ELO.",
         "Made by Innygr and Mythic": "Créé par Innygr et Mythic",
 
@@ -102,6 +109,7 @@
         "Card Stuff Yes is a multiplayer card game where you build a deck, draw cards, manage your resources, and battle your opponent.":
             "Card Stuff Yes est un jeu de cartes multijoueur où tu construis un deck, pioches des cartes, gères tes ressources et affrontes ton adversaire.",
         "Create or log into your account.": "Crée ton compte ou connecte-toi.",
+        "Build your deck.": "Construis ton deck.",
         "Collect cards from packs.": "Collectionne des cartes en ouvrant des paquets.",
         "Enter a game.": "Commence une partie.",
         "Use your cards and resources to defeat your opponent.": "Utilise tes cartes et tes ressources pour vaincre ton adversaire.",
@@ -144,22 +152,19 @@
         // Online Battle: lobby
         "← Solo practice": "← Entraînement solo",
         "Online Battle": "Combat en ligne",
-        "Turn-based player versus player": "Un contre un, au tour par tour",
         "Connecting…": "Connexion…",
         "Connecting to the game server…": "Connexion au serveur de jeu…",
         "Server connected": "Serveur connecté",
         "Server unavailable": "Serveur indisponible",
-        "PLAYER PROFILE": "PROFIL",
-        "Join the lobby": "Rejoins le salon",
         "Guest": "Invité",
         "Display name": "Nom affiché",
         "Choose a player name": "Choisis un nom",
         "Save name": "Enregistrer le nom",
         "Display name saved.": "Nom enregistré.",
         "Create a match": "Créer un match",
-        "Refresh lobby": "Actualiser le salon",
-        "OPEN MATCHES": "MATCHS OUVERTS",
-        "Find an opponent": "Trouve un adversaire",
+        "You're playing as": "Tu joues sous le nom de",
+        "Refresh": "Actualiser",
+        "Open matches": "Matchs ouverts",
         "Or join directly with a match code": "Ou entre directement un code de match",
         "Enter match code": "Code du match",
         "Join by code": "Rejoindre avec le code",
@@ -171,12 +176,12 @@
         "Join match": "Rejoindre",
         "Joining match…": "Connexion au match…",
         "Connected. Create a match or join an open one.": "Connexion réussie. Crée un match ou rejoins un match ouvert.",
-        "The multiplayer server is not reachable. Start the Node server and open this page from that server (not GitHub Pages). {error}":
-            "Le serveur multijoueur est inaccessible. Démarre le serveur Node et ouvre cette page à partir de ce serveur (pas de GitHub Pages). {error}",
-        "Online play requires the Node server to be running.": "Le jeu en ligne a besoin du serveur Node.",
+        "The game server isn't answering. Check your connection, then reload this page. {error}":
+            "Le serveur de jeu ne répond pas. Vérifie ta connexion, puis actualise cette page. {error}",
+        "Open matches will show up here once the server is back.":
+            "Les matchs ouverts apparaîtront ici quand le serveur sera de retour.",
 
         // Online Battle: waiting
-        "MATCH CREATED": "MATCH CRÉÉ",
         "Waiting for an opponent": "En attente d'un adversaire",
         "Waiting for opponent": "En attente d'un adversaire",
         "Share this match code with your opponent:": "Donne ce code à ton adversaire :",
@@ -190,28 +195,21 @@
         "Reconnected to your waiting match.": "Reconnexion à ton match en attente.",
 
         // Online Battle: match
-        "MATCH": "MATCH",
         "Waiting for match state…": "Chargement du match…",
-        "OPPONENT": "ADVERSAIRE",
+        "Match code": "Code du match",
+        "Your hand": "Ta main",
         "Opponent": "Adversaire",
         "Health": "Vie",
         "Shield": "Bouclier",
         "Deck": "Deck",
         "Hand": "Main",
         "Discard": "Défausse",
-        "VS": "VS",
-        "YOU": "TOI",
         "You": "Toi",
         "Your five Magik resource pools": "Tes cinq réserves de Magik",
-        "Magik: draw 1 bonus card · Astral: +1 attack damage · Gilded: gain shield equal to cost · Blood: pay 1 health · Dark: deal 1 shield-piercing damage.":
-            "Magik : pioche 1 carte bonus · Astral : +1 dégât d'attaque · Gilded : gagne un bouclier égal au coût · Blood : paie 1 point de vie · Dark : inflige 1 dégât qui ignore le bouclier.",
-        "YOUR HAND": "TA MAIN",
-        "Play a card": "Joue une carte",
         "Draw (1 Magik)": "Piocher (1 Magik)",
         "End turn": "Finir le tour",
         "No cards in hand.": "Aucune carte en main.",
         "Battle log": "Journal de combat",
-        "Shared match history": "Historique commun du match",
         "The match has just begun.": "Le match vient de commencer.",
         "Your turn": "Ton tour",
         "Opponent's turn": "Tour de l'adversaire",
@@ -232,7 +230,6 @@
         "opponent": "adversaire",
 
         // Online Battle: result
-        "MATCH COMPLETE": "MATCH TERMINÉ",
         "Match finished": "Match terminé",
         "Match complete.": "Match terminé.",
         "Draw": "Match nul",
@@ -242,8 +239,8 @@
         "You won the online match!": "Tu as gagné le match en ligne!",
         "Your opponent won this match.": "Ton adversaire a gagné ce match.",
         "Return to lobby": "Retour au salon",
-        "Prototype note: guest names and matches are saved in a private server-side snapshot, so active matches can survive a server restart. Refreshing this page restores your unfinished match. Account-based login, database-backed storage, and production security hardening are future work.":
-            "Note sur le prototype : les noms et les matchs sont enregistrés dans une copie privée sur le serveur, donc un match en cours peut survivre à un redémarrage. Actualiser cette page rétablit ton match non terminé. La connexion par compte, le stockage en base de données et le renforcement de la sécurité viendront plus tard.",
+        "Online Battle is an early version. You can refresh this page without losing your match.":
+            "Le combat en ligne est une première version. Tu peux actualiser cette page sans perdre ton match.",
 
         // Server errors
         "Match not found.": "Match introuvable.",
