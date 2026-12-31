@@ -1,0 +1,12 @@
+/* Game updates, in the admin area. */
+[hidden] { display: none !important; }
+#update-status { font-size: 18px; }
+.update-versions { display: grid; gap: 10px; max-width: 460px; margin: 0 0 24px; }
+.update-versions div { display: flex; justify-content: space-between; gap: 20px; }
+.update-versions dt { color: var(--color-text-secondary); }
+.update-versions dd { margin: 0; font-weight: 600; text-align: right; }
+.update-confirm { max-width: 520px; padding: 18px 20px; border: 2px solid var(--color-border); border-radius: 14px; background: var(--color-background-secondary); }
+.update-confirm p { margin: 0 0 14px; line-height: 1.5; }
+.admin-section p { max-width: 70ch; line-height: 1.55; }
+.admin-section a { color: var(--color-link); }
+.admin-button:disabled { opacity: .5; cursor: not-allowed; }

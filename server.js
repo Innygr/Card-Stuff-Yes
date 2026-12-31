@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { handleAdminLogs, serveAdminPage } = require("./admin-logs");
+const { handleAdminUpdate } = require("./admin-update-service");
 const { handleAccountAuth } = require("./account-auth");
 const { handlePostgresAccountAuth, postgresAccountStorageEnabled } = require("./postgres-account-auth");
 const { handleEmailAccountRoutes } = require("./email-account");
@@ -748,7 +749,7 @@ async function handleApi(req, res, url, player) {
 }
 
 const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".mp3": "audio/mpeg", ".ico": "image/x-icon" };
-const PRIVATE = new Set(["server.js", "package.json", "config.json", "admin-server-patch.js", "admin-logs.js", "account-auth.js", "email-account.js", "email.js", "server-set-manager-module.js", "security=lockdown-api.js"]);
+const PRIVATE = new Set(["server.js", "package.json", "config.json", "admin-server-patch.js", "admin-logs.js", "admin-update-service.js", "account-auth.js", "email-account.js", "email.js", "server-set-manager-module.js", "security=lockdown-api.js"]);
 
 function serveStatic(req, res, pathname) {
     if (req.method !== "GET" && req.method !== "HEAD") { sendJson(res, 405, { error: "Method not allowed." }, { Allow: "GET, HEAD" }); return; }
@@ -757,7 +758,8 @@ function serveStatic(req, res, pathname) {
     if (decoded.includes("\\") || decoded.split("/").some(part => part.startsWith("."))) { sendJson(res, 404, { error: "Not found." }); return; }
     const relative = decoded === "/" ? "index.html" : decoded.replace(/^\/+/, "");
     const filePath = path.resolve(ROOT, relative);
-    if (PRIVATE.has(relative) || relative.startsWith("private-data/") || relative.startsWith("node_modules/") ||
+    if (PRIVATE.has(relative) || relative.startsWith("private-data/") || relative.startsWith("private-logs/") ||
+        relative.startsWith("private-updates/") || relative.startsWith("node_modules/") ||
         filePath === STATE_FILE || filePath === STATE_FILE + ".tmp" ||
         filePath === ACCOUNT_FILE || filePath === ACCOUNT_FILE + ".tmp") {
         sendJson(res, 404, { error: "Not found." });
@@ -889,6 +891,7 @@ const server = http.createServer(async (req, res) => {
                 return;
             }
             if (await handleAdminManagement(req, res, url)) return;
+            if (await handleAdminUpdate(req, res, url)) return;
             if (await handleAdminLogs(req, res, url)) return;
             if (await handleEmailAccountRoutes(req, res, url)) return;
             if (await handlePublicNews(req, res, url)) return;

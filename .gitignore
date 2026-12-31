@@ -4,3 +4,4 @@ node_modules/
 *.sqlite
 *.sqlite3
 logs/
+private-updates/

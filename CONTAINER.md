@@ -1,9 +1,13 @@
 # Card Stuff Yes container
 
 The `Server` branch contains the Node.js web and multiplayer server. The
-container image is published to GitHub Container Registry (GHCR) after a push
-to `Server`, and only after the syntax checks, integration tests, and Docker
-build pass.
+container image is published to GitHub Container Registry (GHCR) when the
+maintainer pushes a version tag such as `server-v1.0.4`, and only after the
+syntax checks, integration tests, and Docker build pass. A push to `Server`
+alone runs the checks without publishing.
+
+The owner can install the newest image from the admin page. See
+[ADMIN-UPDATES.md](ADMIN-UPDATES.md).
 
 ## Image
 
