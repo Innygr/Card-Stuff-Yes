@@ -1,6 +1,6 @@
 "use strict";
 
-const VERSION_PATTERN = /^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$/;
+const VERSION_PATTERN = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
 const IDENTIFIER_PATTERN = /^[a-z0-9][a-z0-9._-]{0,31}$/;
 
 function parseVersion(value) {
