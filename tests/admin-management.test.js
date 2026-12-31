@@ -76,7 +76,7 @@ db.getPool = () => ({
         if (sql.includes("FROM csy_private.account_card_inventory")) {
             return { rows: [{ card_id: "spark", quantity: 4, updated_at: new Date() }], rowCount: 1 };
         }
-        if (sql.includes("SELECT id, player_id, username, \"rank\" AS rank, email")) {
+        if (sql.includes("SELECT id, username, \"rank\" AS rank, email")) {
             return { rows: [player], rowCount: 1 };
         }
         if (sql.includes("UPDATE csy_private.accounts SET \"rank\" = $1")) {

@@ -151,13 +151,13 @@ async function handleAdminManagement(req, res, url) {
 
     if (route === "/api/admin/players" && req.method === "GET") {
         const result = await database.getPool().query(`
-            SELECT id, player_id, username, "rank" AS rank, email, email_verified_at, created_at
+            SELECT id, username, "rank" AS rank, email, email_verified_at, created_at
             FROM csy_private.accounts
             ORDER BY created_at DESC
             LIMIT 500
         `);
         send(res, 200, { players: result.rows.map(row => ({
-            id: row.id, playerId: row.player_id, username: row.username, rank: row.rank,
+            id: row.id, username: row.username, rank: row.rank,
             email: row.email, emailVerified: Boolean(row.email_verified_at),
             createdAt: new Date(row.created_at).toISOString()
         })) });
